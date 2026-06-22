@@ -44,6 +44,10 @@ A aplicação funciona em duas camadas:
 ### Backend
 - **[FastAPI](https://fastapi.tiangolo.com/)** — Framework web de alta performance
 - **[Pydantic](https://docs.pydantic.dev/)** — Validação de dados e schemas
+- **[SQLAlchemy 2.0](https://www.sqlalchemy.org/)** — ORM assíncrono
+- **[Alembic](https://alembic.sqlalchemy.org/)** — Migrations de banco de dados
+- **[PyJWT](https://github.com/jpadilla/pyjwt)** — Autenticação via tokens JWT
+- **[bcrypt](https://bcrypt.sourceforge.net/)** — Hash de senhas
 - **[UV](https://github.com/astral-sh/uv)** — Gerenciador de pacotes Python
 - **BeautifulSoup4** & **Requests** — Mecanismo de scraping
 
@@ -62,18 +66,27 @@ A aplicação funciona em duas camadas:
 ```
 caixa-leilao/
 ├── backend/
+│   ├── alembic/                 # Migrations (Alembic)
+│   ├── alembic.ini              # Configuração do Alembic
 │   ├── .env.example             # Template de configuração
 │   ├── pyproject.toml           # Dependências e metadados (UV)
 │   ├── requirements.txt         # Dependências alternativas
 │   ├── app/
 │   │   ├── main.py              # Inicialização do FastAPI e CORS
 │   │   ├── config.py            # Variáveis de ambiente
-│   │   ├── schemas.py           # Modelos Pydantic
+│   │   ├── database.py          # Engine assíncrono e sessão
 │   │   ├── scraper.py           # Scraping do site da Caixa
+│   │   ├── models/
+│   │   │   └── usuario.py       # Modelo User (SQLAlchemy)
+│   │   ├── schemas/
+│   │   │   ├── auth.py          # Schemas de autenticação
+│   │   │   └── imoveis.py       # Schemas dos imóveis
 │   │   ├── routes/
-│   │   │   └── imoveis.py       # Endpoints REST
+│   │   │   ├── auth.py          # POST /auth/register, /auth/login, /auth/logout, GET /auth/me
+│   │   │   └── imoveis.py       # Endpoints REST (protegidos)
 │   │   └── services/
-│   │       ├── due_diligence.py # Orquestração do relatório
+│   │       ├── auth.py          # Hash, JWT, get_current_user
+│   │       ├── due_diligence.py
 │   │       ├── analise_financeira.py
 │   │       ├── analise_juridica.py
 │   │       ├── documentacao.py
@@ -90,8 +103,10 @@ caixa-leilao/
 │   └── src/
 │       ├── app/
 │       │   ├── globals.css      # Estilos globais e tema
-│       │   ├── layout.tsx       # Layout raiz
-│       │   └── page.tsx         # Homepage
+│       │   ├── layout.tsx       # Layout raiz com AuthProvider
+│       │   ├── login/
+│       │   │   └── page.tsx     # Página de login/cadastro
+│       │   └── page.tsx         # Homepage (protegida)
 │       ├── components/
 │       │   └── ui/              # Componentes shadcn/ui
 │       │       ├── badge.tsx
@@ -99,9 +114,11 @@ caixa-leilao/
 │       │       ├── card.tsx
 │       │       ├── input.tsx
 │       │       ├── select.tsx
-│       │       └── skeleton.tsx
+│       │       ├── skeleton.tsx
+│       │       └── tabs.tsx
 │       └── lib/
 │           ├── api.ts           # Camada de integração com a API
+│           ├── auth-context.tsx  # Contexto de autenticação
 │           ├── types.ts         # Interfaces TypeScript
 │           └── utils.ts         # Utilitários (cn)
 │
@@ -158,9 +175,14 @@ O frontend estará disponível em `http://localhost:3000`.
 
 ### Backend (`backend/.env`)
 
-```
+```ini
 CORS_ORIGINS=http://localhost:3000,http://localhost:5173
-OPENAI_API_KEY=                # Opcional — para relatórios narrativos por IA
+DATABASE_URL=sqlite+aiosqlite:///./caixa.db
+# Para PostgreSQL:
+# DATABASE_URL=postgresql+asyncpg://postgres:postgres@localhost:5432/caixa_leilao
+JWT_SECRET=troque-esta-chave-em-producao
+ACCESS_TOKEN_EXPIRE_MINUTES=10080
+OPENAI_API_KEY=
 OPENAI_MODEL=gpt-4o-mini
 ```
 
@@ -174,9 +196,43 @@ NEXT_PUBLIC_API_URL=http://localhost:8000
 
 ## API REST & Rotas
 
-A API segue o padrão REST sob o namespace `/imoveis`.
+Todas as rotas de imóveis exigem autenticação via cookie httpOnly.
 
-### GET `/` (Healthcheck)
+### Autenticação
+
+#### POST `/auth/register`
+
+Cria um novo usuário e retorna cookie de sessão.
+
+```json
+// Request
+{ "nome": "João", "email": "joao@email.com", "senha": "123456" }
+// Response
+{ "id": 1, "nome": "João", "email": "joao@email.com", "ativo": true, "criado_em": "..." }
+```
+
+#### POST `/auth/login`
+
+Autentica o usuário e retorna cookie de sessão.
+
+```json
+// Request
+{ "email": "joao@email.com", "senha": "123456" }
+// Response
+{ "id": 1, "nome": "João", "email": "joao@email.com", "ativo": true, "criado_em": "..." }
+```
+
+#### POST `/auth/logout`
+
+Remove o cookie de sessão.
+
+#### GET `/auth/me`
+
+Retorna dados do usuário autenticado (requer cookie).
+
+### Imóveis (requerem autenticação)
+
+#### GET `/` (Healthcheck)
 
 ```json
 {
@@ -186,7 +242,7 @@ A API segue o padrão REST sob o namespace `/imoveis`.
 }
 ```
 
-### GET `/imoveis`
+#### GET `/imoveis`
 
 Lista imóveis enriquecidos com due diligence.
 
@@ -197,11 +253,11 @@ Lista imóveis enriquecidos com due diligence.
 - `modalidades` (string, opcional): Códigos separados por vírgula (`14,21,30,33,34`)
 - `detalhes` (bool, padrão `false`): Inclui página de detalhes (mais lento)
 
-### GET `/imoveis/comparativo-regional`
+#### GET `/imoveis/comparativo-regional`
 
 Estatísticas comparativas entre os imóveis da busca.
 
-### GET `/imoveis/oportunidades`
+#### GET `/imoveis/oportunidades`
 
 Ranking das melhores oportunidades (descartando `EVITAR`).
 
@@ -213,6 +269,14 @@ Ranking das melhores oportunidades (descartando `EVITAR`).
 ---
 
 ## Frontend
+
+### Autenticação
+
+- Página de login em `/login` com abas alternáveis entre **Entrar** e **Cadastrar**
+- Token JWT armazenado em **cookie httpOnly** (seguro contra XSS)
+- Sessão de 7 dias com renovação automática
+- Homepage protege rota — redireciona para `/login` se não autenticado
+- Botão "Sair" no header com nome do usuário logado
 
 ### Homepage
 
@@ -226,7 +290,7 @@ A página principal oferece:
 ### Componentes
 
 Todos os componentes de interface são do [shadcn/ui](https://ui.shadcn.com/) (estilo radix-vega):
-`Card`, `Badge`, `Button`, `Input`, `Select`, `Skeleton`
+`Card`, `Badge`, `Button`, `Input`, `Select`, `Skeleton`, `Tabs`
 
 ---
 
@@ -234,18 +298,33 @@ Todos os componentes de interface são do [shadcn/ui](https://ui.shadcn.com/) (e
 
 ```
                     Cliente (Frontend Next.js)
-                             │
-                        GET /imoveis/?estado=CE&...
-                             │
-                             ▼
-              app.routes.imoveis (Roteador FastAPI)
-                             │
-                             ▼
+                         │
+                    ┌────▼────┐
+                    │ /login  │ ← POST /auth/login → Cookie httpOnly
+                    └────┬────┘
+                         │ (autenticado)
+                    ┌────▼────┐
+                    │  /      │ ← GET /auth/me → valida cookie
+                    └────┬────┘
+                         │
+                    GET /imoveis/?estado=CE&...
+                  (cookie enviado automaticamente)
+                         │
+                         ▼
+              app.routes.imoveis (FastAPI)
+                         │
+                    ┌────▼────┐
+                    │ get_    │ ← lê e valida JWT do cookie
+                    │ current_│
+                    │ user()  │
+                    └────┬────┘
+                         │
+                         ▼
                   app.scraper → Caixa website
-                             │
-               ┌─────────────┴─────────────┐
-               ▼                           ▼
-        Dados Brutos (Caixa)          Avisos/Erros
+                         │
+               ┌─────────┴──────────┐
+               ▼                    ▼
+        Dados Brutos           Avisos/Erros
                │
                ▼
         due_diligence.py (Orquestrador)

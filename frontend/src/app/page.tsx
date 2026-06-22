@@ -10,7 +10,8 @@ import {
   Shield,
 } from "lucide-react";
 import Image from "next/image";
-import { useCallback, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -31,6 +32,7 @@ import {
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatarMoeda, listarImoveis } from "@/lib/api";
+import { useAuth } from "@/lib/auth-context";
 import type { ImovelEnriquecido } from "@/lib/types";
 
 const ESTADOS_BR = [
@@ -89,6 +91,15 @@ function ocupacaoBadge(ocupacao: string) {
 }
 
 export default function Home() {
+  const { isAuthenticated, isLoading: authLoading, logout, user } = useAuth();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!authLoading && !isAuthenticated) {
+      router.push("/login");
+    }
+  }, [isAuthenticated, authLoading, router]);
+
   const [estado, setEstado] = useState("");
   const [cidade, setCidade] = useState("");
   const [modalidade, setModalidade] = useState("");
@@ -121,16 +132,29 @@ export default function Home() {
     }
   }, [estado, cidade, modalidade]);
 
+  if (authLoading) return null;
+  if (!isAuthenticated) return null;
+
   return (
     <div className="min-h-dvh bg-background">
       <header className="border-b bg-card">
-        <div className="mx-auto flex max-w-7xl items-center gap-3 px-6 py-4">
-          <Building className="size-6 text-primary" />
-          <div>
-            <h1 className="text-xl font-bold tracking-tight">Caixa Leilões</h1>
-            <p className="text-xs text-muted-foreground">
-              Due Diligence de Imóveis
-            </p>
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-6 py-4">
+          <div className="flex items-center gap-3">
+            <Building className="size-6 text-primary" />
+            <div>
+              <h1 className="text-xl font-bold tracking-tight">
+                Caixa Leilões
+              </h1>
+              <p className="text-xs text-muted-foreground">
+                Due Diligence de Imóveis
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-3">
+            <span className="text-sm text-muted-foreground">{user?.nome}</span>
+            <Button variant="outline" size="sm" onClick={logout}>
+              Sair
+            </Button>
           </div>
         </div>
       </header>

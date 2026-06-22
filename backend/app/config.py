@@ -18,6 +18,15 @@ ALLOWED_ORIGINS: List[str] = [
     origin.strip() for origin in CORS_ORIGINS_RAW.split(",") if origin.strip()
 ]
 
+# Configurações do banco de dados
+DATABASE_URL = os.getenv("DATABASE_URL", "sqlite+aiosqlite:///./caixa.db")
+
+# Configurações de JWT e autenticação
+JWT_SECRET = os.getenv("JWT_SECRET", "troque-esta-chave-em-producao")
+JWT_ALGORITHM = "HS256"
+ACCESS_TOKEN_EXPIRE_MINUTES = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "10080"))  # 7 dias
+COOKIE_NAME = "access_token"
+
 # Configurações de IA (se houver integração futura ou atual no relatorio_narrativo)
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-4o-mini")

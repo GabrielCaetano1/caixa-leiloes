@@ -103,6 +103,18 @@ export interface RespostaComparativoRegional {
   imoveis: ImovelEnriquecido[];
 }
 
+export interface UserResponse {
+  id: number;
+  nome: string;
+  email: string;
+  ativo: boolean;
+  criado_em: string;
+}
+
+export interface MensagemResponse {
+  mensagem: string;
+}
+
 export interface FiltrosBusca {
   estado?: string;
   cidade?: string;

@@ -1,8 +1,10 @@
 import type {
   FiltrosBusca,
   ImovelEnriquecido,
+  MensagemResponse,
   RespostaComparativoRegional,
   RespostaEnvelopeImoveis,
+  UserResponse,
 } from "./types";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
@@ -10,6 +12,7 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 async function apiFetch<T>(
   path: string,
   params?: Record<string, string>,
+  options?: RequestInit,
 ): Promise<T> {
   const url = new URL(`${API_URL}${path}`);
   if (params) {
@@ -18,14 +21,58 @@ async function apiFetch<T>(
     }
   }
 
-  const res = await fetch(url.toString());
+  const res = await fetch(url.toString(), {
+    credentials: "include",
+    ...options,
+  });
+
+  if (res.status === 401 && typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent("auth:unauthorized"));
+  }
 
   if (!res.ok) {
-    const text = await res.text().catch(() => "Erro desconhecido");
-    throw new Error(`API ${res.status}: ${text}`);
+    let detail = "Erro desconhecido";
+    try {
+      const body = await res.json();
+      detail = body.detail ?? detail;
+    } catch {
+      detail = await res.text().catch(() => detail);
+    }
+    throw new Error(detail);
   }
 
   return res.json() as Promise<T>;
+}
+
+export async function login(
+  email: string,
+  senha: string,
+): Promise<UserResponse> {
+  return apiFetch("/auth/login", undefined, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email, senha }),
+  });
+}
+
+export async function register(
+  nome: string,
+  email: string,
+  senha: string,
+): Promise<UserResponse> {
+  return apiFetch("/auth/register", undefined, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ nome, email, senha }),
+  });
+}
+
+export async function logout(): Promise<MensagemResponse> {
+  return apiFetch("/auth/logout", undefined, { method: "POST" });
+}
+
+export async function getMe(): Promise<UserResponse> {
+  return apiFetch("/auth/me");
 }
 
 export async function listarImoveis(

@@ -1,5 +1,5 @@
 from typing import List, Optional, Union
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 from app.scraper import buscar_imoveis, buscar_imoveis_com_meta
 from app.services.due_diligence import gerar_relatorio
 from app.services.mercado import comparativo_regiao
@@ -8,6 +8,8 @@ from app.schemas import (
     RespostaEnvelopeImoveis,
     RespostaComparativoRegional
 )
+from app.services.auth import get_current_user
+from app.models.usuario import User
 
 router = APIRouter(prefix="/imoveis", tags=["Imóveis"])
 
@@ -52,6 +54,7 @@ def _buscar(
     description="Retorna a lista bruta do scraper da Caixa enriquecida com o relatório de Due Diligence."
 )
 async def listar_imoveis(
+    usuario: User = Depends(get_current_user),
     estado: Optional[str] = Query(
         None,
         description="UF com 2 letras, ex.: CE, SP",
@@ -105,6 +108,7 @@ async def listar_imoveis(
     description="Retorna estatísticas comparativas entre os imóveis da mesma busca da Caixa."
 )
 async def analise_comparativo_regional(
+    usuario: User = Depends(get_current_user),
     estado: Optional[str] = Query(None, description="UF com 2 letras, ex: SP"),
     cidade: Optional[str] = Query(None, description="Nome ou código da cidade"),
     modalidades: Optional[str] = Query(None, description="Códigos da Caixa separados por vírgula."),
@@ -130,6 +134,7 @@ async def analise_comparativo_regional(
     description="Filtra e ordena os imóveis com melhores scores de Due Diligence, removendo os classificados como 'EVITAR'."
 )
 async def oportunidades(
+    usuario: User = Depends(get_current_user),
     estado: Optional[str] = Query(None, description="UF com 2 letras, ex: SP"),
     cidade: Optional[str] = Query(None, description="Nome ou código da cidade"),
     limite: int = Query(5, description="Número máximo de oportunidades a retornar."),
