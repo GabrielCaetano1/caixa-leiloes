@@ -1,26 +1,10 @@
 "use client";
 
-import {
-  AlertTriangle,
-  Building,
-  Eye,
-  EyeOff,
-  Lock,
-  LogIn,
-  Mail,
-  User,
-  UserPlus,
-} from "lucide-react";
+import { AlertTriangle, Building, Eye, EyeOff } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Footer } from "@/components/footer";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAuth } from "@/lib/auth-context";
@@ -38,51 +22,87 @@ export default function LoginPage() {
   if (isAuthenticated) return null;
 
   return (
-    <div className="flex min-h-dvh flex-col bg-background">
-      <header className="border-b bg-card">
-        <div className="mx-auto flex max-w-7xl items-center gap-3 px-6 py-4">
-          <Building className="size-6 text-primary" />
-          <div>
-            <h1 className="text-xl font-bold tracking-tight">Caixa Leilões</h1>
-            <p className="text-xs text-muted-foreground">
-              Due Diligence de Imóveis
-            </p>
+    <div className="relative flex min-h-dvh flex-col overflow-hidden bg-background font-body">
+      <div className="fixed inset-0 z-0 bg-gradient-to-br from-[#fff8f1] via-[#ffe08b]/20 to-[#f5eddf] opacity-60" />
+      <div className="fixed inset-0 z-0 bg-surface-dim opacity-30" />
+
+      <main className="relative z-10 flex flex-1 items-center justify-center px-4 py-8 md:px-12">
+        <div className="flex w-full max-w-[1100px] items-center gap-12">
+          <div className="hidden lg:flex lg:flex-col lg:gap-8">
+            <div className="space-y-4">
+              <h1 className="font-heading text-5xl font-bold tracking-tight text-primary lg:text-6xl">
+                CAIXA IMÓVEIS
+              </h1>
+              <p className="font-heading max-w-md text-2xl font-semibold text-on-surface-variant">
+                Acesse o Futuro do seu Patrimônio
+              </p>
+            </div>
+            <div className="relative aspect-square w-full max-w-md overflow-hidden rounded-xl shadow-[0px_40px_80px_rgba(116,91,0,0.1)]">
+              <img
+                className="h-full w-full object-cover"
+                alt="Villa de luxo"
+                src="https://lh3.googleusercontent.com/aida-public/AB6AXuDYfzpZal53xbqN1d7zTKX2zkONhHt_1V4wPQXrKZafs15nsR8FIle5xCzugqFaTFRLzo8MpAUxELB5MUk-hLF_s5TwpBiMap5_6K1PQrFZu4VM0jvyZXjEaA_cMWI_7oZ7PbVVRH1bspQ--2VQI210jZydBq0YIY4_sNGrZgKZNkEb7fFrgCMji0SixVyySk-rrkTk6JaLZqIi-c4ms2_fqacx0Eu6vtXuwJg7kotzBmI-K4uHqhNWtzyFpyAK7DpBq6U22oyylFxS"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-primary/30 to-transparent" />
+            </div>
+          </div>
+
+          <div className="flex w-full justify-center lg:justify-end">
+            <div className="w-full max-w-[480px] rounded-xl border border-white/40 bg-[rgba(251,243,229,0.7)] p-8 shadow-[0px_20px_40px_rgba(0,0,0,0.08)] backdrop-blur-[20px] md:p-12">
+              <div className="mb-6 lg:hidden">
+                <h2 className="font-heading text-3xl font-bold text-primary">
+                  CAIXA IMÓVEIS
+                </h2>
+              </div>
+
+              <Tabs defaultValue="login" className="w-full">
+                <TabsList className="mb-8 w-full bg-transparent" variant="line">
+                  <TabsTrigger
+                    value="login"
+                    className="flex-1 font-sans text-xs font-semibold uppercase tracking-[0.05em] data-[state=active]:text-primary after:bg-primary"
+                  >
+                    <Building className="size-3.5" />
+                    Entrar
+                  </TabsTrigger>
+                  <TabsTrigger
+                    value="register"
+                    className="flex-1 font-sans text-xs font-semibold uppercase tracking-[0.05em] data-[state=active]:text-primary after:bg-primary"
+                  >
+                    <Building className="size-3.5" />
+                    Cadastrar
+                  </TabsTrigger>
+                </TabsList>
+
+                <TabsContent value="login">
+                  <LoginForm onLogin={login} />
+                </TabsContent>
+
+                <TabsContent value="register">
+                  <RegisterForm onRegister={register} />
+                </TabsContent>
+              </Tabs>
+
+              <div className="mt-8 flex justify-center gap-6 opacity-70">
+                <a
+                  href="#"
+                  className="font-sans text-xs font-semibold uppercase tracking-[0.05em] text-outline hover:text-primary transition-colors"
+                >
+                  Ajuda
+                </a>
+                <span className="text-outline-variant">•</span>
+                <a
+                  href="#"
+                  className="font-sans text-xs font-semibold uppercase tracking-[0.05em] text-outline hover:text-primary transition-colors"
+                >
+                  Segurança
+                </a>
+              </div>
+            </div>
           </div>
         </div>
-      </header>
-
-      <main className="flex flex-1 items-center justify-center px-4 py-12">
-        <Card className="w-full max-w-md">
-          <CardHeader className="text-center">
-            <CardTitle className="text-2xl">Bem-vindo</CardTitle>
-            <CardDescription>
-              Faça login ou crie sua conta para acessar a plataforma
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Tabs defaultValue="login" className="w-full">
-              <TabsList className="w-full">
-                <TabsTrigger value="login" className="flex-1">
-                  <LogIn className="size-4" />
-                  Entrar
-                </TabsTrigger>
-                <TabsTrigger value="register" className="flex-1">
-                  <UserPlus className="size-4" />
-                  Cadastrar
-                </TabsTrigger>
-              </TabsList>
-
-              <TabsContent value="login">
-                <LoginForm onLogin={login} />
-              </TabsContent>
-
-              <TabsContent value="register">
-                <RegisterForm onRegister={register} />
-              </TabsContent>
-            </Tabs>
-          </CardContent>
-        </Card>
       </main>
+
+      <Footer variant="minimal" />
     </div>
   );
 }
@@ -112,51 +132,64 @@ function LoginForm({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="mt-4 space-y-4">
-      <div className="space-y-2">
-        <label htmlFor="login-email" className="text-sm font-medium">
-          Email
+    <form onSubmit={handleSubmit} className="space-y-6">
+      <div>
+        <label
+          htmlFor="email"
+          className="font-sans mb-1.5 block text-xs font-semibold uppercase tracking-[0.05em] text-outline"
+        >
+          E-MAIL INSTITUCIONAL
         </label>
-        <div className="relative">
-          <Mail className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            id="login-email"
-            type="email"
-            placeholder="seu@email.com"
-            className="pl-9"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
-        </div>
+        <Input
+          id="email"
+          type="email"
+          placeholder="seu@email.com.br"
+          className="border-0 border-b border-input rounded-none bg-transparent px-0 font-body text-base focus-visible:border-b-2 focus-visible:border-primary focus-visible:ring-0"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+        />
       </div>
 
-      <div className="space-y-2">
-        <label htmlFor="login-senha" className="text-sm font-medium">
-          Senha
+      <div>
+        <label
+          htmlFor="password"
+          className="font-sans mb-1.5 block text-xs font-semibold uppercase tracking-[0.05em] text-outline"
+        >
+          SENHA
         </label>
         <div className="relative">
-          <Lock className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
-            id="login-senha"
+            id="password"
             type={showSenha ? "text" : "password"}
-            placeholder="Sua senha"
-            className="pl-9 pr-9"
+            placeholder="••••••••"
+            className="border-0 border-b border-input rounded-none bg-transparent px-0 pr-16 font-body text-base focus-visible:border-b-2 focus-visible:border-primary focus-visible:ring-0"
             value={senha}
             onChange={(e) => setSenha(e.target.value)}
             required
           />
+          <div className="absolute right-0 bottom-0 flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setShowSenha(!showSenha)}
+              className="p-2 text-primary hover:text-primary/80 transition-colors"
+              tabIndex={-1}
+            >
+              {showSenha ? (
+                <EyeOff className="size-4" />
+              ) : (
+                <Eye className="size-4" />
+              )}
+            </button>
+          </div>
+        </div>
+        <div className="mt-1 flex justify-end">
           <button
             type="button"
-            onClick={() => setShowSenha(!showSenha)}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+            className="font-sans text-[10px] font-bold uppercase tracking-[0.05em] text-primary hover:underline"
             tabIndex={-1}
           >
-            {showSenha ? (
-              <EyeOff className="size-4" />
-            ) : (
-              <Eye className="size-4" />
-            )}
+            Esqueci minha senha
           </button>
         </div>
       </div>
@@ -168,8 +201,12 @@ function LoginForm({
         </div>
       )}
 
-      <Button type="submit" className="w-full" disabled={carregando}>
-        {carregando ? "Entrando..." : "Entrar"}
+      <Button
+        type="submit"
+        disabled={carregando}
+        className="w-full rounded-xl py-6 font-sans text-sm font-semibold uppercase tracking-[0.05em] shadow-lg"
+      >
+        {carregando ? "Entrando..." : "Acessar Plataforma"}
       </Button>
     </form>
   );
@@ -201,71 +238,76 @@ function RegisterForm({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="mt-4 space-y-4">
-      <div className="space-y-2">
-        <label htmlFor="reg-nome" className="text-sm font-medium">
-          Nome
-        </label>
-        <div className="relative">
-          <User className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+    <form onSubmit={handleSubmit} className="space-y-6">
+      <div className="grid grid-cols-2 gap-4">
+        <div>
+          <label
+            htmlFor="first-name"
+            className="font-sans mb-1.5 block text-xs font-semibold uppercase tracking-[0.05em] text-outline"
+          >
+            NOME
+          </label>
           <Input
-            id="reg-nome"
-            placeholder="Seu nome"
-            className="pl-9"
+            id="first-name"
+            type="text"
+            placeholder="João"
+            className="border-0 border-b border-input rounded-none bg-transparent px-0 font-body text-base focus-visible:border-b-2 focus-visible:border-primary focus-visible:ring-0"
             value={nome}
             onChange={(e) => setNome(e.target.value)}
             required
           />
         </div>
-      </div>
-
-      <div className="space-y-2">
-        <label htmlFor="reg-email" className="text-sm font-medium">
-          Email
-        </label>
-        <div className="relative">
-          <Mail className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            id="reg-email"
-            type="email"
-            placeholder="seu@email.com"
-            className="pl-9"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
-        </div>
-      </div>
-
-      <div className="space-y-2">
-        <label htmlFor="reg-senha" className="text-sm font-medium">
-          Senha
-        </label>
-        <div className="relative">
-          <Lock className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            id="reg-senha"
-            type={showSenha ? "text" : "password"}
-            placeholder="Mínimo 6 caracteres"
-            className="pl-9 pr-9"
-            value={senha}
-            onChange={(e) => setSenha(e.target.value)}
-            minLength={6}
-            required
-          />
-          <button
-            type="button"
-            onClick={() => setShowSenha(!showSenha)}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-            tabIndex={-1}
+        <div>
+          <label
+            htmlFor="last-name"
+            className="font-sans mb-1.5 block text-xs font-semibold uppercase tracking-[0.05em] text-outline"
           >
-            {showSenha ? (
-              <EyeOff className="size-4" />
-            ) : (
-              <Eye className="size-4" />
-            )}
-          </button>
+            SOBRENOME
+          </label>
+          <Input
+            id="last-name"
+            type="text"
+            placeholder="Silva"
+            className="border-0 border-b border-input rounded-none bg-transparent px-0 font-body text-base focus-visible:border-b-2 focus-visible:border-primary focus-visible:ring-0"
+          />
         </div>
+      </div>
+
+      <div>
+        <label
+          htmlFor="reg-email"
+          className="font-sans mb-1.5 block text-xs font-semibold uppercase tracking-[0.05em] text-outline"
+        >
+          E-MAIL
+        </label>
+        <Input
+          id="reg-email"
+          type="email"
+          placeholder="joao.silva@exemplo.com"
+          className="border-0 border-b border-input rounded-none bg-transparent px-0 font-body text-base focus-visible:border-b-2 focus-visible:border-primary focus-visible:ring-0"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+        />
+      </div>
+
+      <div>
+        <label
+          htmlFor="reg-password"
+          className="font-sans mb-1.5 block text-xs font-semibold uppercase tracking-[0.05em] text-outline"
+        >
+          SENHA
+        </label>
+        <Input
+          id="reg-password"
+          type={showSenha ? "text" : "password"}
+          placeholder="Mínimo 6 caracteres"
+          className="border-0 border-b border-input rounded-none bg-transparent px-0 pr-10 font-body text-base focus-visible:border-b-2 focus-visible:border-primary focus-visible:ring-0"
+          value={senha}
+          onChange={(e) => setSenha(e.target.value)}
+          minLength={6}
+          required
+        />
       </div>
 
       {erro && (
@@ -275,8 +317,12 @@ function RegisterForm({
         </div>
       )}
 
-      <Button type="submit" className="w-full" disabled={carregando}>
-        {carregando ? "Cadastrando..." : "Cadastrar"}
+      <Button
+        type="submit"
+        disabled={carregando}
+        className="w-full rounded-xl py-6 font-sans text-sm font-semibold uppercase tracking-[0.05em] shadow-lg"
+      >
+        {carregando ? "Cadastrando..." : "Criar Conta Exclusiva"}
       </Button>
     </form>
   );
