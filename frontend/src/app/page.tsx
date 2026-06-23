@@ -308,7 +308,7 @@ export default function Home() {
                   className="flex flex-col"
                 >
                   {imovel.imagem_url ? (
-                    <div className="relative aspect-[4/3] w-full overflow-hidden">
+                    <div className="relative aspect-4/3 w-full overflow-hidden">
                       <Image
                         src={imovel.imagem_url}
                         alt=""
@@ -318,7 +318,7 @@ export default function Home() {
                       />
                     </div>
                   ) : (
-                    <div className="flex aspect-[4/3] w-full items-center justify-center bg-muted">
+                    <div className="flex aspect-4/3 w-full items-center justify-center bg-muted">
                       <Building className="size-8 text-muted-foreground/40" />
                     </div>
                   )}
