@@ -10,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.config import (
     ACCESS_TOKEN_EXPIRE_MINUTES,
     COOKIE_NAME,
+    COOKIE_SECURE,
     JWT_ALGORITHM,
     JWT_SECRET,
 )
@@ -35,8 +36,8 @@ def configurar_cookie(response: JSONResponse, token: str) -> None:
         key=COOKIE_NAME,
         value=token,
         httponly=True,
-        secure=False,
-        samesite="lax",
+        secure=COOKIE_SECURE,
+        samesite="none" if COOKIE_SECURE else "lax",
         max_age=ACCESS_TOKEN_EXPIRE_MINUTES * 60,
         path="/",
     )

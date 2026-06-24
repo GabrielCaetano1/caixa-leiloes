@@ -21,11 +21,15 @@ ALLOWED_ORIGINS: List[str] = [
 # Configurações do banco de dados
 DATABASE_URL = os.getenv("DATABASE_URL", "sqlite+aiosqlite:///./caixa.db")
 
+# Ambiente
+IS_PRODUCTION = os.getenv("RAILWAY_ENVIRONMENT") is not None or os.getenv("NODE_ENV") == "production"
+
 # Configurações de JWT e autenticação
 JWT_SECRET = os.getenv("JWT_SECRET", "troque-esta-chave-em-producao")
 JWT_ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "10080"))  # 7 dias
 COOKIE_NAME = "access_token"
+COOKIE_SECURE = os.getenv("COOKIE_SECURE", "true" if IS_PRODUCTION else "false").lower() == "true"
 
 # Configurações de IA (se houver integração futura ou atual no relatorio_narrativo)
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
