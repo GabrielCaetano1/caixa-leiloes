@@ -8,3 +8,5 @@ __pycache__/
 dist/
 build/
 *.db
+
+stitch_caixa_auction_hub(2)/
