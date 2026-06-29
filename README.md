@@ -14,12 +14,15 @@ Plataforma full-stack para busca, análise e ranqueamento de imóveis de leilão
   - [Frontend](#frontend)
 - [Configuração (.env)](#configuração-env)
 - [API REST & Rotas](#api-rest--rotas)
-  - [GET /](#get--healthcheck)
-  - [GET /imoveis](#get-imoveis)
-  - [GET /imoveis/comparativo-regional](#get-imoveiscomparativo-regional)
-  - [GET /imoveis/oportunidades](#get-imoveisoportunidades)
+  - [Autenticação](#autenticação)
+  - [Usuários (Admin)](#usuários-admin)
+  - [Imóveis](#imóveis)
 - [Frontend](#frontend)
+  - [Autenticação](#autenticação-1)
   - [Homepage](#homepage)
+  - [Perfil](#perfil)
+  - [Modal de Detalhes](#modal-de-detalhes)
+  - [Favoritos](#favoritos)
   - [Componentes](#componentes)
 - [Fluxo de Dados](#fluxo-de-dados)
 
@@ -29,24 +32,21 @@ Plataforma full-stack para busca, análise e ranqueamento de imóveis de leilão
 
 A aplicação funciona em duas camadas:
 
-**Backend** — API RESTful em FastAPI que faz scraping do site da Caixa e enriquece cada imóvel com:
+**Backend** — API RESTful em Django (Django REST Framework) com autenticação JWT via cookies httpOnly, sistema de roles (usuário/admin), e scraping do site da Caixa enriquecendo cada imóvel com:
 1. Análise financeira (ITBI específico da cidade, emolumentos, débitos)
 2. Mapeamento de riscos jurídicos (ocupação, ações judiciais, averbações)
 3. Score Final e decisão (`COMPRAR`, `ANALISAR` ou `EVITAR`)
 4. Comparativo regional e ranking de oportunidades
 
-**Frontend** — Interface Next.js que consome a API e exibe os resultados em cards com filtros, indicadores visuais e imagens dos imóveis.
+**Frontend** — Interface Next.js responsiva com cards de imóveis, filtros com múltiplas modalidades, paginação (12 itens/página), modal de detalhes completo, favoritos via localStorage, e autenticação com suporte a roles.
 
 ---
 
 ## Tecnologias
 
 ### Backend
-- **[FastAPI](https://fastapi.tiangolo.com/)** — Framework web de alta performance
-- **[Pydantic](https://docs.pydantic.dev/)** — Validação de dados e schemas
-- **[SQLAlchemy 2.0](https://www.sqlalchemy.org/)** — ORM assíncrono
-- **[Alembic](https://alembic.sqlalchemy.org/)** — Migrations de banco de dados
-- **[PyJWT](https://github.com/jpadilla/pyjwt)** — Autenticação via tokens JWT
+- **[Django 6](https://www.djangoproject.com/)** e **[Django REST Framework](https://www.django-rest-framework.org/)** — API REST
+- **[PyJWT](https://github.com/jpadilla/pyjwt)** — Autenticação via tokens JWT em cookies httpOnly
 - **[bcrypt](https://bcrypt.sourceforge.net/)** — Hash de senhas
 - **[UV](https://github.com/astral-sh/uv)** — Gerenciador de pacotes Python
 - **BeautifulSoup4** & **Requests** — Mecanismo de scraping
@@ -56,7 +56,8 @@ A aplicação funciona em duas camadas:
 - **[React 19](https://react.dev/)** — Biblioteca de interface
 - **[TypeScript](https://www.typescriptlang.org/)** — Tipagem estática
 - **[Tailwind CSS v4](https://tailwindcss.com/)** — Estilização utilitária
-- **[shadcn/ui](https://ui.shadcn.com/)** — Componentes de interface (radix-vega)
+- **[shadcn/ui](https://ui.shadcn.com/)** — Componentes de interface (Radix UI)
+- **[Lucide React](https://lucide.dev/)** — Ícones
 - **[Biome](https://biomejs.dev/)** — Linter e formatador
 
 ---
@@ -66,61 +67,56 @@ A aplicação funciona em duas camadas:
 ```
 caixa-leilao/
 ├── backend/
-│   ├── alembic/                 # Migrations (Alembic)
-│   ├── alembic.ini              # Configuração do Alembic
-│   ├── .env.example             # Template de configuração
-│   ├── pyproject.toml           # Dependências e metadados (UV)
-│   ├── requirements.txt         # Dependências alternativas
+│   ├── config/
+│   │   ├── settings.py          # Django settings (DB, CORS, JWT, REST)
+│   │   └── urls.py              # Roteamento global
+│   ├── usuarios/
+│   │   ├── models.py            # User model (nome, email, senha_hash, role, ativo)
+│   │   ├── serializers.py       # User, AdminUpdate, UserUpdate, Login serializers
+│   │   ├── views.py             # Register, Login, Logout, Me, AdminUpdate, ListUsers
+│   │   ├── authentication.py    # JWTAuthentication (cookie-based)
+│   │   ├── auth_helpers.py      # bcrypt helpers + JWT criação
+│   │   ├── permissions.py       # IsAdmin permission class
+│   │   ├── urls.py              # Rotas /auth/*
+│   │   └── management/commands/
+│   │       └── tornar_admin.py  # CLI para promover usuário a admin
+│   ├── imoveis/
+│   │   ├── views.py             # ListarImoveis, ComparativoRegional, Oportunidades
+│   │   └── urls.py              # Rotas /imoveis/*
 │   ├── app/
-│   │   ├── main.py              # Inicialização do FastAPI e CORS
-│   │   ├── config.py            # Variáveis de ambiente
-│   │   ├── database.py          # Engine assíncrono e sessão
-│   │   ├── scraper.py           # Scraping do site da Caixa
-│   │   ├── models/
-│   │   │   └── usuario.py       # Modelo User (SQLAlchemy)
-│   │   ├── schemas/
-│   │   │   ├── auth.py          # Schemas de autenticação
-│   │   │   └── imoveis.py       # Schemas dos imóveis
-│   │   ├── routes/
-│   │   │   ├── auth.py          # POST /auth/register, /auth/login, /auth/logout, GET /auth/me
-│   │   │   └── imoveis.py       # Endpoints REST (protegidos)
-│   │   └── services/
-│   │       ├── auth.py          # Hash, JWT, get_current_user
-│   │       ├── due_diligence.py
-│   │       ├── analise_financeira.py
-│   │       ├── analise_juridica.py
-│   │       ├── documentacao.py
-│   │       ├── mercado.py
-│   │       └── relatorio_narrativo.py
-│   └── docs/                    # Documentação técnica
+│   │   ├── scraper.py           # Scraper Caixa Econômica Federal
+│   │   └── services/            # due_diligence, analise_financeira, etc.
+│   ├── docs/                    # Documentação técnica dos serviços
+│   ├── .env.example
+│   ├── pyproject.toml
+│   └── Procfile
 │
 ├── frontend/
-│   ├── package.json             # Dependências (Yarn)
-│   ├── next.config.ts           # Configuração Next.js
-│   ├── tsconfig.json            # Configuração TypeScript
-│   ├── biome.json               # Configuração Biome
-│   ├── components.json          # Configuração shadcn/ui
+│   ├── package.json
+│   ├── next.config.ts
 │   └── src/
 │       ├── app/
-│       │   ├── globals.css      # Estilos globais e tema
+│       │   ├── globals.css      # Tema e estilos globais
 │       │   ├── layout.tsx       # Layout raiz com AuthProvider
+│       │   ├── page.tsx         # Homepage (busca + grid + paginação)
 │       │   ├── login/
-│       │   │   └── page.tsx     # Página de login/cadastro
-│       │   └── page.tsx         # Homepage (protegida)
+│       │   │   └── page.tsx     # Login/cadastro
+│       │   └── perfil/
+│       │       └── page.tsx     # Perfil + favoritos
 │       ├── components/
-│       │   └── ui/              # Componentes shadcn/ui
-│       │       ├── badge.tsx
-│       │       ├── button.tsx
-│       │       ├── card.tsx
-│       │       ├── input.tsx
-│       │       ├── select.tsx
-│       │       ├── skeleton.tsx
-│       │       └── tabs.tsx
+│       │   ├── ui/              # Button, Card, Dialog, Input, Badge, etc.
+│       │   ├── property-card.tsx        # Card + grid + modal integrado
+│       │   ├── property-modal.tsx       # Modal de detalhes completo
+│       │   ├── filter-sidebar.tsx       # Filtros (estado, cidade, modalidades)
+│       │   ├── user-avatar.tsx          # Avatar com iniciais
+│       │   ├── editar-perfil-modal.tsx  # Modal de edição de perfil
+│       │   └── footer.tsx
 │       └── lib/
-│           ├── api.ts           # Camada de integração com a API
-│           ├── auth-context.tsx  # Contexto de autenticação
+│           ├── api.ts           # Camada de API (apiFetch + endpoints)
+│           ├── auth-context.tsx # Contexto de autenticação
 │           ├── types.ts         # Interfaces TypeScript
-│           └── utils.ts         # Utilitários (cn)
+│           ├── utils.ts         # cn() + extrairEndereco()
+│           └── use-favorites.ts # Hook de favoritos (localStorage)
 │
 └── .gitignore
 ```
@@ -132,38 +128,27 @@ caixa-leilao/
 ### Backend
 
 ```bash
-# Entre na pasta do backend
 cd backend
-
-# Crie o ambiente virtual e instale as dependências
 uv sync
-
-# Ative o ambiente (se necessário)
-source .venv/bin/activate  # Linux/macOS
-.venv\Scripts\activate     # Windows
-
-# Configure o .env
 cp .env.example .env
-
-# Inicie o servidor
-uv run uvicorn app.main:app --reload
+uv run python manage.py migrate
+uv run python manage.py runserver 8000
 ```
 
-A API estará disponível em `http://localhost:8000` e a documentação Swagger em `http://localhost:8000/docs`.
+A API estará disponível em `http://localhost:8000`.
+
+### Promover um usuário a admin
+
+```bash
+uv run python manage.py tornar_admin email@usuario.com
+```
 
 ### Frontend
 
 ```bash
-# Entre na pasta do frontend
 cd frontend
-
-# Instale as dependências
 yarn install
-
-# Configure a URL da API (opcional — padrão: http://localhost:8000)
 echo "NEXT_PUBLIC_API_URL=http://localhost:8000" > .env.local
-
-# Inicie o servidor de desenvolvimento
 yarn dev
 ```
 
@@ -177,11 +162,10 @@ O frontend estará disponível em `http://localhost:3000`.
 
 ```ini
 CORS_ORIGINS=http://localhost:3000,http://localhost:5173
-DATABASE_URL=sqlite+aiosqlite:///./caixa.db
-# Para PostgreSQL:
-# DATABASE_URL=postgresql+asyncpg://postgres:postgres@localhost:5432/caixa_leilao
+DATABASE_URL=sqlite:///./caixa.db
 JWT_SECRET=troque-esta-chave-em-producao
 ACCESS_TOKEN_EXPIRE_MINUTES=10080
+COOKIE_SECURE=false
 OPENAI_API_KEY=
 OPENAI_MODEL=gpt-4o-mini
 ```
@@ -196,70 +180,79 @@ NEXT_PUBLIC_API_URL=http://localhost:8000
 
 ## API REST & Rotas
 
-Todas as rotas de imóveis exigem autenticação via cookie httpOnly.
+Todas as rotas exigem autenticação via cookie httpOnly, exceto `/auth/register`, `/auth/login` e `/auth/logout`.
 
 ### Autenticação
 
 #### POST `/auth/register`
-
 Cria um novo usuário e retorna cookie de sessão.
 
 ```json
 // Request
 { "nome": "João", "email": "joao@email.com", "senha": "123456" }
 // Response
-{ "id": 1, "nome": "João", "email": "joao@email.com", "ativo": true, "criado_em": "..." }
+{ "id": 1, "nome": "João", "email": "joao@email.com", "role": "user", "ativo": true, "criado_em": "..." }
 ```
 
 #### POST `/auth/login`
-
 Autentica o usuário e retorna cookie de sessão.
 
 ```json
 // Request
 { "email": "joao@email.com", "senha": "123456" }
 // Response
-{ "id": 1, "nome": "João", "email": "joao@email.com", "ativo": true, "criado_em": "..." }
+{ "id": 1, "nome": "João", "email": "joao@email.com", "role": "user", "ativo": true, "criado_em": "..." }
 ```
 
 #### POST `/auth/logout`
-
 Remove o cookie de sessão.
 
 #### GET `/auth/me`
-
 Retorna dados do usuário autenticado (requer cookie).
 
-### Imóveis (requerem autenticação)
-
-#### GET `/` (Healthcheck)
+#### PATCH `/auth/me`
+Atualiza nome/email/senha do próprio usuário autenticado.
 
 ```json
-{
-  "status": "online",
-  "mensagem": "API de Imóveis rodando 🚀",
-  "documentacao": "/docs"
-}
+// Request
+{ "nome": "Novo Nome", "email": "novo@email.com", "senha": "123456" }
 ```
 
-#### GET `/imoveis`
+### Usuários (Admin)
 
+Endpoints restritos a usuários com `role: "admin"`. Retornam `403 Forbidden` para usuários comuns.
+
+#### GET `/auth/users`
+Lista todos os usuários.
+
+#### PATCH `/auth/users/<id>`
+Atualiza qualquer campo de qualquer usuário (nome, email, senha, role, ativo).
+
+```json
+// Request (admin desativando um usuário)
+{ "ativo": false }
+```
+
+#### DELETE `/auth/users/<id>`
+Exclui permanentemente um usuário.
+
+### Imóveis
+
+#### GET `/imoveis`
 Lista imóveis enriquecidos com due diligence.
 
 **Parâmetros:**
-- `estado` (string, opcional): UF com 2 letras (ex: `SP`, `CE`)
-- `cidade` (string, opcional): Nome ou código Caixa
+- `estado` (string): UF com 2 letras (ex: `SP`)
+- `cidade` (string): Nome da cidade
 - `envelope` (bool, padrão `false`): Retorna com `avisos_caixa`
-- `modalidades` (string, opcional): Códigos separados por vírgula (`14,21,30,33,34`)
+- `modalidades` (string): Códigos separados por vírgula (`14,21,30,33,34`)
 - `detalhes` (bool, padrão `false`): Inclui página de detalhes (mais lento)
 
 #### GET `/imoveis/comparativo-regional`
-
 Estatísticas comparativas entre os imóveis da busca.
 
 #### GET `/imoveis/oportunidades`
-
-Ranking das melhores oportunidades (descartando `EVITAR`).
+Ranking das melhores oportunidades.
 
 **Parâmetros adicionais:**
 - `limite` (int, padrão `5`): Máximo de oportunidades
@@ -272,25 +265,50 @@ Ranking das melhores oportunidades (descartando `EVITAR`).
 
 ### Autenticação
 
-- Página de login em `/login` com abas alternáveis entre **Entrar** e **Cadastrar**
-- Token JWT armazenado em **cookie httpOnly** (seguro contra XSS)
+- Página de login em `/login` com abas **Entrar** e **Cadastrar**
+- JWT armazenado em cookie httpOnly (seguro contra XSS)
 - Sessão de 7 dias com renovação automática
-- Homepage protege rota — redireciona para `/login` se não autenticado
-- Botão "Sair" no header com nome do usuário logado
+- Avatar com iniciais no header, clicável para ir ao perfil
+- Homepage e Perfil redirecionam para `/login` se não autenticado
 
 ### Homepage
 
-A página principal oferece:
+- **Filtros:** Estado (select), Cidade (texto), Modalidades (checkboxes — múltipla escolha)
+- **Paginação:** 12 resultados por página, com botões "Anterior" / "Próxima"
+- **Cards:** Imagem, badges (decisão + modalidade + ocupação), preço, avaliação, score, risco, desconto
+- **Favoritos:** Coração no canto superior direito de cada card
 
-- **Filtros de busca:** Estado (select com 27 UFs), Cidade (texto), Modalidade (5 opções da Caixa)
-- **Cards de resultado:** Cada card exibe imagem, localização, preço, avaliação, desconto, badge de decisão (`COMPRAR`/`ANALISAR`/`EVITAR`), score, ocupação e indicadores de risco
-- **Estados visuais:** Loading com skeletons, empty state, mensagem de erro e tela inicial
-- **Responsivo:** Grid adaptável (1 a 4 colunas conforme viewport)
+### Perfil
+
+- **Avatar** com iniciais do usuário
+- **Informações da Conta:** Email, função, membro desde, status
+- **Botões:** "Editar" (abre modal) e "Sair da Conta"
+- **Meus Favoritos:** Grid de imóveis favoritados (armazenados no localStorage)
+
+### Modal de Detalhes
+
+Acessado clicando no card ou no botão "Detalhes", exibe:
+- Imagem em destaque com badges (decisão + modalidade)
+- Preço, avaliação, desconto
+- Resumo do título original do imóvel
+- Análise Financeira (ITBI, cartório, certidões, débitos, custo total)
+- Análise Jurídica (risco, penalidade, riscos identificados)
+- Documentação (averbação, alerta matrícula, checklist cartório)
+- Análise de Mercado (referência institucional, preço/avaliação)
+- Parecer Técnico (narrativa)
+- Link "Ver no Site da Caixa"
+
+### Favoritos
+
+- Persistidos no **localStorage** do navegador
+- Hook `useFavorites()` com `favoritos[]`, `isFavorito()`, `toggleFavorito()`
+- Coração preenchido quando favoritado
+- Removíveis tanto na homepage quanto no perfil
 
 ### Componentes
 
-Todos os componentes de interface são do [shadcn/ui](https://ui.shadcn.com/) (estilo radix-vega):
-`Card`, `Badge`, `Button`, `Input`, `Select`, `Skeleton`, `Tabs`
+- **shadcn/ui:** `Card`, `Badge`, `Button`, `Input`, `Select`, `Skeleton`, `Tabs`, `Dialog`
+- **Custom:** `UserAvatar`, `FilterSidebar`, `PropertyCard`, `PropertyGrid`, `PropertyModal`, `EditarPerfilModal`
 
 ---
 
@@ -298,45 +316,34 @@ Todos os componentes de interface são do [shadcn/ui](https://ui.shadcn.com/) (e
 
 ```
                     Cliente (Frontend Next.js)
-                         │
-                    ┌────▼────┐
-                    │ /login  │ ← POST /auth/login → Cookie httpOnly
-                    └────┬────┘
-                         │ (autenticado)
-                    ┌────▼────┐
-                    │  /      │ ← GET /auth/me → valida cookie
-                    └────┬────┘
-                         │
-                    GET /imoveis/?estado=CE&...
-                  (cookie enviado automaticamente)
-                         │
-                         ▼
-              app.routes.imoveis (FastAPI)
-                         │
-                    ┌────▼────┐
-                    │ get_    │ ← lê e valida JWT do cookie
-                    │ current_│
-                    │ user()  │
-                    └────┬────┘
-                         │
-                         ▼
-                  app.scraper → Caixa website
-                         │
-               ┌─────────┴──────────┐
-               ▼                    ▼
-        Dados Brutos           Avisos/Erros
-               │
-               ▼
-        due_diligence.py (Orquestrador)
-               │
-               ├─► analise_financeira.py
-               ├─► analise_juridica.py
-               ├─► documentacao.py
-               └─► mercado.py
-               │
-               ▼
-         Narrativa (template/OpenAI)
-               │
-               ▼
-        JSON → Frontend → Cards UI
+                          │
+                     POST /auth/login → Cookie httpOnly
+                     GET  /auth/me → valida cookie
+                          │
+                     GET /imoveis/?estado=SP&...
+                          │
+                          ▼
+               Django REST Framework
+                    (JWTAuthentication)
+                          │
+                          ▼
+                   app.scraper → Caixa website
+                          │
+                ┌─────────┴──────────┐
+                ▼                    ▼
+         Dados Brutos           Avisos/Erros
+                │
+                ▼
+         due_diligence.py
+                │
+                ├─► analise_financeira.py
+                ├─► analise_juridica.py
+                ├─► documentacao.py
+                └─► mercado.py
+                │
+                ▼
+          Narrativa (template/OpenAI)
+                │
+                ▼
+         JSON → Frontend → Cards UI → Modal de Detalhes
 ```
