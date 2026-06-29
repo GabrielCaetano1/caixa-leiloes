@@ -8,8 +8,13 @@ import {
   useEffect,
   useState,
 } from "react";
-import { login as apiLogin, register as apiRegister, getMe } from "./api";
-import type { UserResponse } from "./types";
+import {
+  getMe as apiGetMe,
+  login as apiLogin,
+  register as apiRegister,
+  updateMe as apiUpdateMe,
+} from "./api";
+import type { UserResponse, UserUpdate } from "./types";
 
 interface AuthContextType {
   user: UserResponse | null;
@@ -18,6 +23,7 @@ interface AuthContextType {
   login: (email: string, senha: string) => Promise<void>;
   register: (nome: string, email: string, senha: string) => Promise<void>;
   logout: () => Promise<void>;
+  updateProfile: (data: UserUpdate) => Promise<UserResponse>;
 }
 
 const AuthContext = createContext<AuthContextType | null>(null);
@@ -28,7 +34,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const checkAuth = useCallback(async () => {
     try {
-      const data = await getMe();
+      const data = await apiGetMe();
       setUser(data);
     } catch {
       setUser(null);
@@ -76,6 +82,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null);
   }, []);
 
+  const updateProfile = useCallback(async (data: UserUpdate) => {
+    const updated = await apiUpdateMe(data);
+    setUser(updated);
+    return updated;
+  }, []);
+
   return (
     <AuthContext.Provider
       value={{
@@ -85,6 +97,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         login,
         register,
         logout,
+        updateProfile,
       }}
     >
       {children}

@@ -1,6 +1,6 @@
 "use client";
 
-import { MapPin, SlidersHorizontal } from "lucide-react";
+import { Check, MapPin, SlidersHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -10,15 +10,39 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { cn } from "@/lib/utils";
 
 const ESTADOS_BR = [
-  "AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES", "GO", "MA",
-  "MT", "MS", "MG", "PA", "PB", "PR", "PE", "PI", "RJ", "RN",
-  "RS", "RO", "RR", "SC", "SP", "SE", "TO",
+  "AC",
+  "AL",
+  "AP",
+  "AM",
+  "BA",
+  "CE",
+  "DF",
+  "ES",
+  "GO",
+  "MA",
+  "MT",
+  "MS",
+  "MG",
+  "PA",
+  "PB",
+  "PR",
+  "PE",
+  "PI",
+  "RJ",
+  "RN",
+  "RS",
+  "RO",
+  "RR",
+  "SC",
+  "SP",
+  "SE",
+  "TO",
 ];
 
 const MODALIDADES = [
-  { valor: "", label: "Todas" },
   { valor: "14", label: "Leilão SFI" },
   { valor: "30", label: "Direito de Preferência" },
   { valor: "21", label: "Licitação Aberta" },
@@ -29,24 +53,34 @@ const MODALIDADES = [
 interface FilterSidebarProps {
   estado: string;
   cidade: string;
-  modalidade: string;
+  modalidades: string[];
   carregando: boolean;
   onEstadoChange: (value: string) => void;
   onCidadeChange: (value: string) => void;
-  onModalidadeChange: (value: string) => void;
+  onModalidadesChange: (values: string[]) => void;
   onBuscar: () => void;
 }
 
 function FilterSidebar({
   estado,
   cidade,
-  modalidade,
+  modalidades,
   carregando,
   onEstadoChange,
   onCidadeChange,
-  onModalidadeChange,
+  onModalidadesChange,
   onBuscar,
 }: FilterSidebarProps) {
+  const todasSelecionadas = modalidades.length === 0;
+
+  const toggleModalidade = (valor: string) => {
+    if (modalidades.includes(valor)) {
+      onModalidadesChange(modalidades.filter((v) => v !== valor));
+    } else {
+      onModalidadesChange([...modalidades, valor]);
+    }
+  };
+
   return (
     <aside className="w-full shrink-0 md:w-64">
       <div className="sticky top-24 rounded-xl border border-outline-variant/30 bg-surface-container-low p-6">
@@ -94,18 +128,58 @@ function FilterSidebar({
             <label className="font-sans mb-1.5 block text-xs font-semibold uppercase tracking-wider text-outline">
               Modalidade
             </label>
-            <Select value={modalidade} onValueChange={onModalidadeChange}>
-              <SelectTrigger className="border-0 border-b border-input rounded-none bg-transparent px-0 shadow-none focus:ring-0">
-                <SelectValue placeholder="Todas" />
-              </SelectTrigger>
-              <SelectContent>
-                {MODALIDADES.map((m) => (
-                  <SelectItem key={m.valor} value={m.valor}>
+            <div className="space-y-1">
+              <button
+                type="button"
+                onClick={() => onModalidadesChange([])}
+                className={cn(
+                  "flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-sm transition-colors",
+                  todasSelecionadas
+                    ? "bg-primary/10 text-primary font-semibold"
+                    : "text-on-surface-variant hover:text-on-surface",
+                )}
+              >
+                <div
+                  className={cn(
+                    "flex size-4 shrink-0 items-center justify-center rounded-[3px] border",
+                    todasSelecionadas
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "border-input",
+                  )}
+                >
+                  {todasSelecionadas && <Check className="size-3" />}
+                </div>
+                Todas
+              </button>
+              {MODALIDADES.map((m) => {
+                const selected = modalidades.includes(m.valor);
+                return (
+                  <button
+                    key={m.valor}
+                    type="button"
+                    onClick={() => toggleModalidade(m.valor)}
+                    className={cn(
+                      "flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-sm transition-colors",
+                      selected
+                        ? "bg-primary/10 text-primary font-semibold"
+                        : "text-on-surface-variant hover:text-on-surface",
+                    )}
+                  >
+                    <div
+                      className={cn(
+                        "flex size-4 shrink-0 items-center justify-center rounded-[3px] border",
+                        selected
+                          ? "border-primary bg-primary text-primary-foreground"
+                          : "border-input",
+                      )}
+                    >
+                      {selected && <Check className="size-3" />}
+                    </div>
                     {m.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+                  </button>
+                );
+              })}
+            </div>
           </div>
           <Button
             onClick={onBuscar}

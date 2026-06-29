@@ -33,14 +33,14 @@ export default function RootLayout({
     <html
       lang="pt-BR"
       className={cn(
-        "h-full",
+        "h-full scrollbar-none",
         "antialiased",
         inter.variable,
         playfair.variable,
         sourceSerif.variable,
       )}
     >
-      <body className="min-h-full flex flex-col">
+      <body className="min-h-full flex flex-col scrollbar-none">
         <AuthProvider>{children}</AuthProvider>
       </body>
     </html>

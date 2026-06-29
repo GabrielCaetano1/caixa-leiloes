@@ -1,9 +1,9 @@
 "use client";
 
+import { useState } from "react";
 import {
   AlertTriangle,
   Building,
-  ExternalLink,
   FileText,
   Heart,
   MapPin,
@@ -21,7 +21,9 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { PropertyModal } from "@/components/property-modal";
 import { formatarMoeda } from "@/lib/api";
+import { cn } from "@/lib/utils";
 import type { ImovelEnriquecido } from "@/lib/types";
 
 function decisaoVariant(decisao: string) {
@@ -45,9 +47,28 @@ interface PropertyGridProps {
   carregando: boolean;
   erro: string | null;
   buscou: boolean;
+  totalResultados?: number;
+  isFavorito?: (id: string | null | undefined) => boolean;
+  toggleFavorito?: (imovel: ImovelEnriquecido) => void;
 }
 
-function PropertyGrid({ imoveis, carregando, erro, buscou }: PropertyGridProps) {
+function PropertyGrid({
+  imoveis,
+  carregando,
+  erro,
+  buscou,
+  totalResultados,
+  isFavorito,
+  toggleFavorito,
+}: PropertyGridProps) {
+  const [modalAberto, setModalAberto] = useState(false);
+  const [imovelSelecionado, setImovelSelecionado] =
+    useState<ImovelEnriquecido | null>(null);
+
+  const abrirModal = (imovel: ImovelEnriquecido) => {
+    setImovelSelecionado(imovel);
+    setModalAberto(true);
+  };
   if (!buscou && !carregando) {
     return (
       <div className="flex flex-col items-center justify-center py-20 text-center">
@@ -111,7 +132,8 @@ function PropertyGrid({ imoveis, carregando, erro, buscou }: PropertyGridProps) 
           Leilões em Destaque
         </h1>
         <span className="font-sans text-xs font-semibold uppercase tracking-wider text-outline">
-          {imoveis.length} resultado{imoveis.length !== 1 ? "s" : ""}
+          {totalResultados ?? imoveis.length} resultado
+          {(totalResultados ?? imoveis.length) !== 1 ? "s" : ""}
         </span>
       </div>
 
@@ -120,20 +142,43 @@ function PropertyGrid({ imoveis, carregando, erro, buscou }: PropertyGridProps) 
           <PropertyCard
             key={`${imovel.numero_imovel_caixa}-${index}`}
             imovel={imovel}
+            onClick={() => abrirModal(imovel)}
+            isFavorito={isFavorito}
+            toggleFavorito={toggleFavorito}
           />
         ))}
       </div>
+
+      {imovelSelecionado && (
+        <PropertyModal
+          imovel={imovelSelecionado}
+          open={modalAberto}
+          onOpenChange={setModalAberto}
+        />
+      )}
     </>
   );
 }
 
 interface PropertyCardProps {
   imovel: ImovelEnriquecido;
+  onClick?: () => void;
+  isFavorito?: (id: string | null | undefined) => boolean;
+  toggleFavorito?: (imovel: ImovelEnriquecido) => void;
 }
 
-function PropertyCard({ imovel }: PropertyCardProps) {
+function PropertyCard({
+  imovel,
+  onClick,
+  isFavorito,
+  toggleFavorito,
+}: PropertyCardProps) {
+  const favoritado = isFavorito?.(imovel.numero_imovel_caixa) ?? false;
   return (
-    <Card className="group flex flex-col overflow-hidden border-outline-variant/20 shadow-sm transition-all duration-300 hover:shadow-md">
+    <Card
+      className="group flex flex-col overflow-hidden border-outline-variant/20 shadow-sm transition-all duration-300 hover:shadow-md cursor-pointer"
+      onClick={onClick}
+    >
       <div className="relative h-48 overflow-hidden">
         {imovel.imagem_url ? (
           <Image
@@ -148,23 +193,30 @@ function PropertyCard({ imovel }: PropertyCardProps) {
             <Building className="size-8 text-muted-foreground/40" />
           </div>
         )}
-        <div className="absolute top-3 left-3 rounded-sm bg-primary-container px-2.5 py-0.5 font-sans text-[10px] font-semibold uppercase tracking-widest text-on-primary-container">
+        <div className="absolute top-3 left-3 rounded-sm bg-primary px-2.5 py-0.5 font-sans text-[10px] font-semibold uppercase tracking-widest text-primary-foreground shadow-sm">
           {imovel.modalidade}
         </div>
         <Button
           variant="ghost"
           size="icon"
           className="absolute top-3 right-3 rounded-full bg-surface/80 shadow-lg backdrop-blur-md hover:bg-surface"
+          onClick={(e) => {
+            e.stopPropagation();
+            toggleFavorito?.(imovel);
+          }}
         >
-          <Heart className="size-4 text-error transition-all" />
+          <Heart
+            className={cn(
+              "size-4 transition-all",
+              favoritado ? "fill-error text-error" : "text-error",
+            )}
+          />
         </Button>
       </div>
 
       <CardHeader>
         <CardTitle className="font-heading text-lg font-semibold leading-snug">
-          {imovel.titulo.length > 60
-            ? `${imovel.titulo.slice(0, 60)}...`
-            : imovel.titulo}
+          {imovel.cidade}/{imovel.estado}
         </CardTitle>
         <div className="flex items-center gap-1 text-on-surface-variant">
           <MapPin className="size-3.5" />
@@ -206,16 +258,14 @@ function PropertyCard({ imovel }: PropertyCardProps) {
               {formatarMoeda(imovel.preco)}
             </p>
           </div>
-          <a href={imovel.link} target="_blank" rel="noopener noreferrer">
-            <Button
-              size="sm"
-              className="font-sans text-[10px] font-semibold uppercase tracking-wider shadow-sm"
-            >
-              <FileText className="size-3" />
-              Detalhes
-              <ExternalLink className="size-2.5" />
-            </Button>
-          </a>
+          <Button
+            size="sm"
+            className="font-sans text-[10px] font-semibold uppercase tracking-wider shadow-sm"
+            onClick={onClick}
+          >
+            <FileText className="size-3" />
+            Detalhes
+          </Button>
         </div>
         <div className="flex items-center justify-between text-xs text-muted-foreground">
           <span>Avaliação: {formatarMoeda(imovel.avaliacao)}</span>

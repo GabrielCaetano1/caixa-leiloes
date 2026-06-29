@@ -107,8 +107,20 @@ export interface UserResponse {
   id: number;
   nome: string;
   email: string;
+  role: "user" | "admin";
   ativo: boolean;
   criado_em: string;
+}
+
+export interface UserUpdate {
+  nome?: string;
+  email?: string;
+  senha?: string;
+}
+
+export interface AdminUpdate extends UserUpdate {
+  role?: "user" | "admin";
+  ativo?: boolean;
 }
 
 export interface MensagemResponse {

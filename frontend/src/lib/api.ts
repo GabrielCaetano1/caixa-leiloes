@@ -1,10 +1,12 @@
 import type {
+  AdminUpdate,
   FiltrosBusca,
   ImovelEnriquecido,
   MensagemResponse,
   RespostaComparativoRegional,
   RespostaEnvelopeImoveis,
   UserResponse,
+  UserUpdate,
 } from "./types";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
@@ -44,6 +46,7 @@ async function apiFetch<T>(
   return res.json() as Promise<T>;
 }
 
+// Endpoints de Usuário
 export async function login(
   email: string,
   senha: string,
@@ -75,6 +78,36 @@ export async function getMe(): Promise<UserResponse> {
   return apiFetch("/auth/me");
 }
 
+export async function updateMe(data: UserUpdate): Promise<UserResponse> {
+  return apiFetch("/auth/me", undefined, {
+    method: "PATCH",
+    body: JSON.stringify(data),
+    headers: { "Content-Type": "application/json" },
+  });
+}
+
+export async function getUsers(): Promise<UserResponse[]> {
+  return apiFetch<UserResponse[]>("/auth/users");
+}
+
+export async function adminUpdate(
+  userId: number,
+  data: AdminUpdate,
+): Promise<UserResponse> {
+  return apiFetch<UserResponse>(`/auth/users/${userId}`, undefined, {
+    method: "PATCH",
+    body: JSON.stringify(data),
+    headers: { "Content-Type": "application/json" },
+  });
+}
+
+export async function deleteUser(userId: number): Promise<void> {
+  await apiFetch<void>(`/auth/users/${userId}`, undefined, {
+    method: "DELETE",
+  });
+}
+
+// Endpoints de Imóveis
 export async function listarImoveis(
   filtros: FiltrosBusca,
   envelope = false,

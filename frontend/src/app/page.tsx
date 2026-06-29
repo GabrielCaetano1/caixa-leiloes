@@ -1,18 +1,21 @@
 "use client";
 
-import { Heart, User } from "lucide-react";
+import { Heart } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { FilterSidebar } from "@/components/filter-sidebar";
 import { Footer } from "@/components/footer";
 import { PropertyGrid } from "@/components/property-card";
+import { UserAvatar } from "@/components/user-avatar";
 import { listarImoveis } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
+import { useFavorites } from "@/lib/use-favorites";
 import type { ImovelEnriquecido } from "@/lib/types";
 
 export default function Home() {
   const { isAuthenticated, isLoading: authLoading, logout, user } = useAuth();
+  const { isFavorito, toggleFavorito } = useFavorites();
   const router = useRouter();
 
   useEffect(() => {
@@ -21,24 +24,36 @@ export default function Home() {
     }
   }, [isAuthenticated, authLoading, router]);
 
+  const ITENS_POR_PAGINA = 12;
+
   const [estado, setEstado] = useState("");
   const [cidade, setCidade] = useState("");
-  const [modalidade, setModalidade] = useState("");
+  const [modalidades, setModalidades] = useState<string[]>([]);
   const [imoveis, setImoveis] = useState<ImovelEnriquecido[]>([]);
   const [carregando, setCarregando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const [buscou, setBuscou] = useState(false);
+  const [pagina, setPagina] = useState(1);
+
+  const totalPaginas = Math.max(
+    1,
+    Math.ceil(imoveis.length / ITENS_POR_PAGINA),
+  );
+  const inicio = (pagina - 1) * ITENS_POR_PAGINA;
+  const imoveisPaginados = imoveis.slice(inicio, inicio + ITENS_POR_PAGINA);
 
   const buscar = useCallback(async () => {
     setCarregando(true);
     setErro(null);
     setBuscou(true);
+    setPagina(1);
     try {
       const resultado = await listarImoveis(
         {
           estado: estado || undefined,
           cidade: cidade || undefined,
-          modalidades: modalidade || undefined,
+          modalidades:
+            modalidades.length > 0 ? modalidades.join(",") : undefined,
         },
         false,
         false,
@@ -50,7 +65,7 @@ export default function Home() {
     } finally {
       setCarregando(false);
     }
-  }, [estado, cidade, modalidade]);
+  }, [estado, cidade, modalidades]);
 
   if (authLoading) return null;
   if (!isAuthenticated) return null;
@@ -91,18 +106,12 @@ export default function Home() {
               <Button
                 variant="ghost"
                 className="flex items-center gap-2 rounded-full"
+                onClick={() => router.push("/perfil")}
               >
-                <User className="size-5 text-primary" />
+                <UserAvatar name={user!.nome} size="sm" />
                 <span className="font-sans text-xs font-semibold uppercase tracking-wider text-on-surface">
-                  {user?.nome ?? "Acessar Conta"}
+                  {user?.nome.split(" ")[0]}
                 </span>
-              </Button>
-              <Button
-                variant="ghost"
-                onClick={logout}
-                className="font-sans text-xs font-semibold uppercase tracking-wider text-outline hover:text-primary"
-              >
-                Sair
               </Button>
             </div>
           </div>
@@ -113,21 +122,50 @@ export default function Home() {
         <FilterSidebar
           estado={estado}
           cidade={cidade}
-          modalidade={modalidade}
+          modalidades={modalidades}
           carregando={carregando}
           onEstadoChange={setEstado}
           onCidadeChange={setCidade}
-          onModalidadeChange={setModalidade}
+          onModalidadesChange={setModalidades}
           onBuscar={buscar}
         />
 
         <section className="flex-1">
           <PropertyGrid
-            imoveis={imoveis}
+            imoveis={imoveisPaginados}
             carregando={carregando}
             erro={erro}
             buscou={buscou}
+            totalResultados={imoveis.length}
+            isFavorito={isFavorito}
+            toggleFavorito={toggleFavorito}
           />
+
+          {buscou && !carregando && imoveis.length > ITENS_POR_PAGINA && (
+            <div className="mt-8 flex items-center justify-center gap-4">
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={pagina <= 1}
+                onClick={() => setPagina((p) => Math.max(1, p - 1))}
+                className="font-sans text-xs font-semibold uppercase tracking-wider"
+              >
+                Anterior
+              </Button>
+              <span className="font-sans text-xs font-semibold uppercase tracking-wider text-outline">
+                {pagina} de {totalPaginas}
+              </span>
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={pagina >= totalPaginas}
+                onClick={() => setPagina((p) => p + 1)}
+                className="font-sans text-xs font-semibold uppercase tracking-wider"
+              >
+                Próxima
+              </Button>
+            </div>
+          )}
         </section>
       </main>
 
