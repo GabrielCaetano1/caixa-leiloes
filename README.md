@@ -210,43 +210,22 @@ Remove o cookie de sessão.
 #### GET `/auth/me`
 Retorna dados do usuário autenticado (requer cookie).
 
-#### PATCH `/auth/me`
-Atualiza nome/email/senha do próprio usuário autenticado.
-
-```json
-// Request
-{ "nome": "Novo Nome", "email": "novo@email.com", "senha": "123456" }
-```
-
-### Usuários (Admin)
-
-Endpoints restritos a usuários com `role: "admin"`. Retornam `403 Forbidden` para usuários comuns.
-
-#### GET `/auth/users`
-Lista todos os usuários.
-
-#### PATCH `/auth/users/<id>`
-Atualiza qualquer campo de qualquer usuário (nome, email, senha, role, ativo).
-
-```json
-// Request (admin desativando um usuário)
-{ "ativo": false }
-```
-
-#### DELETE `/auth/users/<id>`
-Exclui permanentemente um usuário.
-
 ### Imóveis
 
+O backend utiliza uma **camada de persistência local (Banco de Dados cache)** para otimizar o tempo de resposta e poupar requisições excessivas à Caixa.
+- As buscas são salvas por estado/cidade no banco de dados e expiram em **6 horas** (`CACHE_DURATION_HOURS = 6`).
+- Se o cache estiver ativo, a resposta é imediata (milissegundos) e o envelope traz o aviso `Resultados obtidos do cache local (atualizado em dd/mm/aaaa HH:MM)`.
+- Se expirar, o scraper concorrente é ativado em segundo plano (usando `ThreadPoolExecutor`), atualizando os registros no banco.
+
 #### GET `/imoveis`
-Lista imóveis enriquecidos com due diligence.
+Lista imóveis enriquecidos com due diligence (do cache ou live scraper).
 
 **Parâmetros:**
 - `estado` (string): UF com 2 letras (ex: `SP`)
 - `cidade` (string): Nome da cidade
 - `envelope` (bool, padrão `false`): Retorna com `avisos_caixa`
 - `modalidades` (string): Códigos separados por vírgula (`14,21,30,33,34`)
-- `detalhes` (bool, padrão `false`): Inclui página de detalhes (mais lento)
+- `detalhes` (bool, padrão `false`): Inclui página de detalhes em paralelo (mais lento)
 
 #### GET `/imoveis/comparativo-regional`
 Estatísticas comparativas entre os imóveis da busca.
@@ -259,56 +238,61 @@ Ranking das melhores oportunidades.
 - `max_itens` (int, padrão `150`): Limite de imóveis para performance
 - `incluir_evitar` (bool, padrão `false`): Inclui itens de alto risco
 
+#### Endpoints `/imoveis/favoritos` (Requer Autenticação)
+- **GET `/imoveis/favoritos`**: Retorna a lista de imóveis favoritados pelo usuário logado, enriquecida com os dados de due diligence.
+- **POST `/imoveis/favoritos`**: Salva um imóvel como favorito vinculando-o ao perfil do usuário no banco. Envia o `numero_imovel_caixa` e dados opcionais do imóvel para backup no BD.
+- **DELETE `/imoveis/favoritos`**: Remove a associação de favorito.
+
+### Usuários (Admin)
+
+Endpoints restritos a usuários com `role: "admin"`. Retornam `403 Forbidden` para usuários comuns.
+
+#### GET `/auth/users`
+Lista todos os usuários.
+
+#### PATCH `/auth/users/<id>`
+Atualiza qualquer campo de qualquer usuário (nome, email, senha, role, ativo).
+
+#### DELETE `/auth/users/<id>`
+Exclui permanentemente um usuário.
+
 ---
 
 ## Frontend
 
-### Autenticação
+### Autenticação & Tema
 
 - Página de login em `/login` com abas **Entrar** e **Cadastrar**
 - JWT armazenado em cookie httpOnly (seguro contra XSS)
-- Sessão de 7 dias com renovação automática
 - Avatar com iniciais no header, clicável para ir ao perfil
-- Homepage e Perfil redirecionam para `/login` se não autenticado
+- **Tema Escuro Integrado:** Botão de troca de tema no header (ThemeToggle). Inclui suporte a script anti-flash no head do layout raiz para evitar tela branca.
+- **Paleta de Cores Customizada:** Tema escuro premium em tons de chocolate, café e creme quente, abandonando o escala de cinza comum.
 
 ### Homepage
 
-- **Filtros:** Estado (select), Cidade (texto), Modalidades (checkboxes — múltipla escolha)
-- **Paginação:** 12 resultados por página, com botões "Anterior" / "Próxima"
-- **Cards:** Imagem, badges (decisão + modalidade + ocupação), preço, avaliação, score, risco, desconto
-- **Favoritos:** Coração no canto superior direito de cada card
+- **Filtros:** Estado (select), Cidade (texto) e Modalidades. Os campos de Estado e Cidade possuem bordas completas, arredondadas (`rounded-lg`), fundo correspondente e foco estilizado.
+- **Dashboard Comparativo:** Acima da lista de imóveis, um painel consolidado exibe o total de analisados, desconto médio da região, preço mediano e score médio.
+  - **Top 5 Descontos:** Um gráfico de barras horizontais nativo (HTML/SVG) destaca as 5 melhores oportunidades de desconto. Este painel é **colapsável** através de um botão com chevron.
+- **Paginação:** 12 resultados por página com botões de navegação.
+- **Cards:** Imagem, badges de decisão, preço, avaliação, score, risco e desconto.
+- **Favoritos:** Ícone de coração no canto superior direito de cada card. Quando favoritado, fica **preenchido em vermelho vivo** e aumenta sutilmente de escala.
 
 ### Perfil
 
 - **Avatar** com iniciais do usuário
 - **Informações da Conta:** Email, função, membro desde, status
-- **Botões:** "Editar" (abre modal) e "Sair da Conta"
-- **Meus Favoritos:** Grid de imóveis favoritados (armazenados no localStorage)
+- **Meus Favoritos:** Grid de imóveis favoritados sincronizados em tempo real com a API do Django no backend (mantém fallback local no `localStorage`).
 
 ### Modal de Detalhes
 
 Acessado clicando no card ou no botão "Detalhes", exibe:
-- Imagem em destaque com badges (decisão + modalidade)
-- Preço, avaliação, desconto
-- Resumo do título original do imóvel
 - Análise Financeira (ITBI, cartório, certidões, débitos, custo total)
 - Análise Jurídica (risco, penalidade, riscos identificados)
-- Documentação (averbação, alerta matrícula, checklist cartório)
-- Análise de Mercado (referência institucional, preço/avaliação)
-- Parecer Técnico (narrativa)
-- Link "Ver no Site da Caixa"
-
-### Favoritos
-
-- Persistidos no **localStorage** do navegador
-- Hook `useFavorites()` com `favoritos[]`, `isFavorito()`, `toggleFavorito()`
-- Coração preenchido quando favoritado
-- Removíveis tanto na homepage quanto no perfil
+- Documentação e Parecer Técnico
+- **Transição Suave:** Abertura e fechamento configurados em **fade-in e fade-out puro** para maior fluidez e minimalismo na UI.
 
 ### Componentes
-
-- **shadcn/ui:** `Card`, `Badge`, `Button`, `Input`, `Select`, `Skeleton`, `Tabs`, `Dialog`
-- **Custom:** `UserAvatar`, `FilterSidebar`, `PropertyCard`, `PropertyGrid`, `PropertyModal`, `EditarPerfilModal`
+- **Custom:** `UserAvatar`, `FilterSidebar`, `PropertyCard`, `PropertyGrid`, `PropertyModal`, `EditarPerfilModal`, `DashboardComparativo`, `ThemeToggle`
 
 ---
 
@@ -323,27 +307,36 @@ Acessado clicando no card ou no botão "Detalhes", exibe:
                      GET /imoveis/?estado=SP&...
                           │
                           ▼
-               Django REST Framework
-                    (JWTAuthentication)
+                Django REST Framework
+                     (JWTAuthentication)
                           │
                           ▼
-                   app.scraper → Caixa website
-                          │
-                ┌─────────┴──────────┐
-                ▼                    ▼
-         Dados Brutos           Avisos/Erros
-                │
-                ▼
-         due_diligence.py
-                │
-                ├─► analise_financeira.py
-                ├─► analise_juridica.py
-                ├─► documentacao.py
-                └─► mercado.py
-                │
-                ▼
-          Narrativa (template/OpenAI)
-                │
-                ▼
-         JSON → Frontend → Cards UI → Modal de Detalhes
+                Existe Cache Recente?
+                 (ConsultaCache < 6h)
+                 /                  \
+             [Sim]                  [Não]
+             /                          \
+            ▼                            ▼
+     Retorna do BD               app.scraper (Paralelo)
+     (Imovel.objects)           (Caixa website scraping)
+            │                            │
+            │                            ▼
+            │                     Salva no BD Cache
+            │                    (Imovel & ConsultaCache)
+            │                            │
+            ▼                            ▼
+         ┌──────────────────────────────────┐
+         ▼                                  ▼
+   Dados Brutos                        Avisos/Erros
+         │
+         ▼
+   due_diligence.py
+         │
+         ├─► analise_financeira.py
+         ├─► analise_juridica.py
+         ├─► documentacao.py
+         └─► mercado.py
+         │
+         ▼
+   JSON → Frontend → Cards UI → Dashboard & Modal
 ```
