@@ -19,7 +19,7 @@ const sourceSerif = Source_Serif_4({
 });
 
 export const metadata: Metadata = {
-  title: "Caixa Leilões - Due Diligence",
+  title: "RC Leilões - Due Diligence",
   description:
     "Plataforma de análise e due diligence de imóveis de leilão da Caixa Econômica Federal.",
 };

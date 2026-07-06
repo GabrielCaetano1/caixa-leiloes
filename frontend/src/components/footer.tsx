@@ -8,7 +8,6 @@ interface FooterProps {
 const links = [
   { label: "Termos de Uso", href: "#" },
   { label: "Privacidade", href: "#" },
-  { label: "Editais", href: "#" },
   { label: "Fale Conosco", href: "#" },
 ];
 
@@ -26,7 +25,7 @@ function Footer({ variant = "default", className }: FooterProps) {
             RC Leilões
           </span>
           <p className="font-sans text-xs font-semibold uppercase tracking-wider text-on-surface-variant">
-            © 2024 Caixa Econômica Federal. Todos os direitos reservados.
+            ©2026 - Caixa Econômica Federal. Todos os direitos reservados.
           </p>
         </div>
         <div className="mt-4 flex items-center justify-center gap-6 md:mt-0">

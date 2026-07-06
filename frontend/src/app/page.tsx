@@ -109,7 +109,7 @@ export default function Home() {
                 href="#"
                 className="font-sans text-xs font-semibold uppercase tracking-wider text-primary border-b-2 border-primary pb-1"
               >
-                Leilões
+                Leilões - Imóveis
               </a>
               <a
                 href="#"
