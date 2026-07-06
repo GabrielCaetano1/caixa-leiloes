@@ -153,15 +153,8 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # CORS Config
-CORS_ALLOW_ALL_ORIGINS = os.getenv("CORS_ALLOW_ALL_ORIGINS", "False").lower() == "true"
-
-CORS_ORIGINS_RAW = os.getenv(
-    "CORS_ORIGINS",
-    "http://127.0.0.1:5173,http://localhost:5173,http://localhost:3000"
-)
-CORS_ALLOWED_ORIGINS = [
-    origin.strip() for origin in CORS_ORIGINS_RAW.split(",") if origin.strip()
-]
+CORS_ALLOW_ALL_ORIGINS = True
+CORS_ORIGIN_ALLOW_ALL = True
 CORS_ALLOW_CREDENTIALS = True
 
 # REST Framework settings
