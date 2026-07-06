@@ -3,15 +3,17 @@
 import { Heart } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
-import { Button } from "@/components/ui/button";
+import { DashboardComparativo } from "@/components/dashboard-comparativo";
 import { FilterSidebar } from "@/components/filter-sidebar";
 import { Footer } from "@/components/footer";
 import { PropertyGrid } from "@/components/property-card";
+import { ThemeToggle } from "@/components/theme-toggle";
+import { Button } from "@/components/ui/button";
 import { UserAvatar } from "@/components/user-avatar";
 import { listarImoveis } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
-import { useFavorites } from "@/lib/use-favorites";
 import type { ImovelEnriquecido } from "@/lib/types";
+import { useFavorites } from "@/lib/use-favorites";
 
 export default function Home() {
   const { isAuthenticated, isLoading: authLoading, logout, user } = useAuth();
@@ -34,6 +36,30 @@ export default function Home() {
   const [erro, setErro] = useState<string | null>(null);
   const [buscou, setBuscou] = useState(false);
   const [pagina, setPagina] = useState(1);
+  const [loadingStep, setLoadingStep] = useState("");
+
+  useEffect(() => {
+    if (!carregando) return;
+
+    const steps = [
+      "Conectando ao portal de leilões da Caixa...",
+      "Buscando listagem de editais e modalidades...",
+      "Processando lista de imóveis da região...",
+      "Fazendo due diligence (ITBI, custos e averbação)...",
+      "Calculando score financeiro e análise jurídica...",
+      "Quase pronto... consolidando relatório regional...",
+    ];
+
+    let current = 0;
+    setLoadingStep(steps[0]);
+
+    const timer = setInterval(() => {
+      current = (current + 1) % steps.length;
+      setLoadingStep(steps[current]);
+    }, 2000);
+
+    return () => clearInterval(timer);
+  }, [carregando]);
 
   const totalPaginas = Math.max(
     1,
@@ -100,9 +126,7 @@ export default function Home() {
             </nav>
             <div className="mx-2 h-6 w-px bg-outline-variant/30" />
             <div className="flex items-center gap-2">
-              <Button variant="ghost" size="icon" className="rounded-full">
-                <Heart className="size-5 text-primary" />
-              </Button>
+              <ThemeToggle />
               <Button
                 variant="ghost"
                 className="flex items-center gap-2 rounded-full"
@@ -131,6 +155,9 @@ export default function Home() {
         />
 
         <section className="flex-1">
+          {buscou && !carregando && imoveis.length > 0 && (
+            <DashboardComparativo imoveis={imoveis} />
+          )}
           <PropertyGrid
             imoveis={imoveisPaginados}
             carregando={carregando}
@@ -139,6 +166,7 @@ export default function Home() {
             totalResultados={imoveis.length}
             isFavorito={isFavorito}
             toggleFavorito={toggleFavorito}
+            loadingStep={loadingStep}
           />
 
           {buscou && !carregando && imoveis.length > ITENS_POR_PAGINA && (

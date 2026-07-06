@@ -96,7 +96,7 @@ function FilterSidebar({
               Estado
             </label>
             <Select value={estado} onValueChange={onEstadoChange}>
-              <SelectTrigger className="border-0 border-b border-input rounded-none bg-transparent px-0 shadow-none focus:ring-0">
+              <SelectTrigger className="w-full border border-input rounded-lg bg-card px-3 py-2 text-sm shadow-xs transition-colors focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none focus-visible:outline-none">
                 <SelectValue placeholder="Todos" />
               </SelectTrigger>
               <SelectContent>
@@ -117,11 +117,11 @@ function FilterSidebar({
               <Input
                 type="text"
                 placeholder="Ex: São Paulo"
-                className="border-0 border-b border-input rounded-none bg-transparent px-0 font-body text-base focus-visible:border-b-2 focus-visible:border-primary focus-visible:ring-0"
+                className="w-full border border-input rounded-lg bg-card pl-3 pr-9 py-2 font-body text-sm transition-all focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:border-primary focus-visible:outline-none"
                 value={cidade}
                 onChange={(e) => onCidadeChange(e.target.value)}
               />
-              <MapPin className="pointer-events-none absolute right-0 top-1/2 size-4 -translate-y-1/2 text-on-surface-variant" />
+              <MapPin className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-on-surface-variant" />
             </div>
           </div>
           <div>

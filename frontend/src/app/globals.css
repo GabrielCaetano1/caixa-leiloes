@@ -84,37 +84,37 @@
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --background: #18120b; /* Café profundo / Chocolate amargo */
+  --foreground: #f6efe6; /* Creme suave */
+  --card: #221b12; /* Chocolate médio */
+  --card-foreground: #f6efe6;
+  --popover: #1f1810;
+  --popover-foreground: #f6efe6;
+  --primary: #d9ab36; /* Ouro caramelo quente */
+  --primary-foreground: #1c1409;
+  --secondary: #31271b; /* Café tostado */
+  --secondary-foreground: #f6efe6;
+  --muted: #2d2318;
+  --muted-foreground: #a2917d; /* Creme escuro / Camurça */
+  --accent: #d9ab36;
+  --accent-foreground: #1c1409;
+  --destructive: #ffb4ab;
+  --border: #443729; /* Divisor café */
+  --input: #574635;
+  --ring: #d9ab36;
+  --chart-1: #d9ab36;
+  --chart-2: #bca057;
+  --chart-3: #8e732c;
+  --chart-4: #2f251a;
+  --chart-5: #211a12;
+  --sidebar: #1f1810;
+  --sidebar-foreground: #f6efe6;
+  --sidebar-primary: #d9ab36;
+  --sidebar-primary-foreground: #1c1409;
+  --sidebar-accent: #2d2318;
+  --sidebar-accent-foreground: #f6efe6;
+  --sidebar-border: #3c3022;
+  --sidebar-ring: #d9ab36;
 }
 
 @layer base {

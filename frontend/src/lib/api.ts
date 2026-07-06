@@ -156,3 +156,27 @@ export function formatarDesconto(desconto: number): string {
   const sinal = desconto >= 0 ? "" : "+";
   return `${sinal}${desconto.toFixed(1)}%`;
 }
+
+// Favoritos no Backend
+export async function listarFavoritos(): Promise<ImovelEnriquecido[]> {
+  return apiFetch<ImovelEnriquecido[]>("/imoveis/favoritos");
+}
+
+export async function favoritar(
+  numeroImovelCaixa: string,
+  imovel: ImovelEnriquecido,
+): Promise<void> {
+  await apiFetch<void>("/imoveis/favoritos", undefined, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ numero_imovel_caixa: numeroImovelCaixa, imovel }),
+  });
+}
+
+export async function desfavoritar(numeroImovelCaixa: string): Promise<void> {
+  await apiFetch<void>("/imoveis/favoritos", undefined, {
+    method: "DELETE",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ numero_imovel_caixa: numeroImovelCaixa }),
+  });
+}

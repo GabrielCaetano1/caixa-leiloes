@@ -3,11 +3,11 @@
 import { ArrowLeft, Edit3, Heart, LogOut, Search } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EditarPerfilModal } from "@/components/editar-perfil-modal";
 import { Footer } from "@/components/footer";
 import { PropertyCard } from "@/components/property-card";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { UserAvatar } from "@/components/user-avatar";
 import { useAuth } from "@/lib/auth-context";
 import { useFavorites } from "@/lib/use-favorites";

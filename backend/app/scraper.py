@@ -39,9 +39,14 @@ def _norm_txt(s):
 
 def _criar_sessao_caixa():
     s = requests.Session()
+    from requests.adapters import HTTPAdapter
+    adapter = HTTPAdapter(pool_connections=20, pool_maxsize=20)
+    s.mount("http://", adapter)
+    s.mount("https://", adapter)
     s.headers.update(HEADERS)
     s.get(URL_BASE, timeout=30)
     return s
+
 
 
 def _resolver_hdncidade(session, estado, cidade):
@@ -425,7 +430,7 @@ def buscar_imoveis_com_meta(
                     hdn_cidade,
                     nome_modalidade,
                     codigo_modalidade,
-                    incluir_detalhes,
+                    False,
                     session,
                 )
                 for im in blocos:
@@ -444,7 +449,7 @@ def buscar_imoveis_com_meta(
                 hdn_cidade,
                 nome_modalidade,
                 codigo_modalidade,
-                incluir_detalhes,
+                False,
                 session,
             )
             for im in legado:
@@ -462,6 +467,23 @@ def buscar_imoveis_com_meta(
                 f"Caixa ({nome_modalidade}): resposta sem imóveis parseados. "
                 f"Início: {trecho!r}"
             )
+
+    if incluir_detalhes and imoveis:
+        from concurrent.futures import ThreadPoolExecutor
+
+        def _enriquecer(imovel):
+            link = imovel.get("link")
+            if link and link != URL_BASE:
+                detalhes = buscar_detalhes_imovel(link, session=session)
+                imovel.update(detalhes)
+                if detalhes.get("nao_averbado_detalhe"):
+                    imovel["nao_averbado"] = True
+                if detalhes.get("indicio_averbacao_positiva"):
+                    imovel["indicio_averbacao_positiva"] = True
+
+        max_workers = min(20, len(imoveis))
+        with ThreadPoolExecutor(max_workers=max_workers) as executor:
+            list(executor.map(_enriquecer, imoveis))
 
     return {"imoveis": imoveis, "avisos_caixa": avisos}
 

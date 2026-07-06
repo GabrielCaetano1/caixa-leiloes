@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import {
   AlertTriangle,
   Building,
@@ -11,6 +10,8 @@ import {
   Shield,
 } from "lucide-react";
 import Image from "next/image";
+import { useState } from "react";
+import { PropertyModal } from "@/components/property-modal";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -21,10 +22,9 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { PropertyModal } from "@/components/property-modal";
 import { formatarMoeda } from "@/lib/api";
-import { cn } from "@/lib/utils";
 import type { ImovelEnriquecido } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
 function decisaoVariant(decisao: string) {
   if (decisao === "COMPRAR") return "default" as const;
@@ -50,6 +50,7 @@ interface PropertyGridProps {
   totalResultados?: number;
   isFavorito?: (id: string | null | undefined) => boolean;
   toggleFavorito?: (imovel: ImovelEnriquecido) => void;
+  loadingStep?: string;
 }
 
 function PropertyGrid({
@@ -60,6 +61,7 @@ function PropertyGrid({
   totalResultados,
   isFavorito,
   toggleFavorito,
+  loadingStep,
 }: PropertyGridProps) {
   const [modalAberto, setModalAberto] = useState(false);
   const [imovelSelecionado, setImovelSelecionado] =
@@ -94,19 +96,30 @@ function PropertyGrid({
 
   if (carregando) {
     return (
-      <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
-        {Array.from({ length: 6 }).map((_, i) => (
-          <Card key={i} className="overflow-hidden">
-            <Skeleton className="h-48 rounded-none" />
-            <CardHeader>
-              <Skeleton className="h-4 w-3/4" />
-              <Skeleton className="h-3 w-1/2" />
-            </CardHeader>
-            <CardContent>
-              <Skeleton className="h-6 w-1/3" />
-            </CardContent>
-          </Card>
-        ))}
+      <div className="space-y-6">
+        <div className="flex flex-col items-center justify-center p-8 border border-outline-variant/20 rounded-xl bg-surface-container-low/50 backdrop-blur-sm shadow-inner">
+          <Building className="mb-3 size-10 text-primary animate-bounce" />
+          <h4 className="font-heading text-lg font-semibold text-on-surface">
+            Buscando e analisando imóveis...
+          </h4>
+          <p className="mt-1 font-body text-sm text-on-surface-variant text-center max-w-sm animate-pulse">
+            {loadingStep || "Conectando ao portal de leilões da Caixa..."}
+          </p>
+        </div>
+        <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <Card key={i} className="overflow-hidden">
+              <Skeleton className="h-48 rounded-none" />
+              <CardHeader>
+                <Skeleton className="h-4 w-3/4" />
+                <Skeleton className="h-3 w-1/2" />
+              </CardHeader>
+              <CardContent>
+                <Skeleton className="h-6 w-1/3" />
+              </CardContent>
+            </Card>
+          ))}
+        </div>
       </div>
     );
   }
@@ -199,7 +212,7 @@ function PropertyCard({
         <Button
           variant="ghost"
           size="icon"
-          className="absolute top-3 right-3 rounded-full bg-surface/80 shadow-lg backdrop-blur-md hover:bg-surface"
+          className="absolute top-3 right-3 rounded-full bg-card/85 shadow-lg backdrop-blur-md hover:bg-card hover:scale-105 transition-all"
           onClick={(e) => {
             e.stopPropagation();
             toggleFavorito?.(imovel);
@@ -207,8 +220,10 @@ function PropertyCard({
         >
           <Heart
             className={cn(
-              "size-4 transition-all",
-              favoritado ? "fill-error text-error" : "text-error",
+              "size-4 transition-all duration-300",
+              favoritado
+                ? "fill-red-500 text-red-500 scale-110"
+                : "text-muted-foreground hover:text-red-500",
             )}
           />
         </Button>
