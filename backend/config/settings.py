@@ -172,4 +172,4 @@ JWT_SECRET = os.getenv("JWT_SECRET", "troque-esta-chave-em-producao")
 JWT_ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "10080"))
 COOKIE_NAME = "access_token"
-COOKIE_SECURE = os.getenv("COOKIE_SECURE", "false").lower() == "true"
+COOKIE_SECURE = os.getenv("COOKIE_SECURE", "true" if not DEBUG else "false").lower() == "true"
