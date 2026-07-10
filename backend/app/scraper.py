@@ -38,7 +38,17 @@ def _norm_txt(s):
 
 
 def _criar_sessao_caixa():
+    import os
     s = requests.Session()
+    
+    # Configura proxy para contornar bloqueio de IP de nuvem (Render)
+    proxy_url = os.getenv("SCRAPER_PROXY")
+    if proxy_url:
+        s.proxies = {
+            "http": proxy_url,
+            "https": proxy_url
+        }
+        
     from requests.adapters import HTTPAdapter
     adapter = HTTPAdapter(pool_connections=20, pool_maxsize=20)
     s.mount("http://", adapter)
