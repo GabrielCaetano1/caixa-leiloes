@@ -1,3 +1,4 @@
+import { API_URL } from "./config";
 import type {
   AdminUpdate,
   FiltrosBusca,
@@ -9,7 +10,20 @@ import type {
   UserUpdate,
 } from "./types";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || process.env.API_URL;
+async function lerErro(res: Response): Promise<string> {
+  const padrao = "Não foi possível concluir a operação.";
+  try {
+    const body = await res.json();
+    if (typeof body?.detail === "string") return body.detail;
+    // Erros de campo no formato {campo: ["mensagem"]}
+    const msgs = Object.values(body ?? {})
+      .flat()
+      .filter((m) => typeof m === "string");
+    return msgs.length ? (msgs as string[]).join(" ") : padrao;
+  } catch {
+    return padrao;
+  }
+}
 
 async function apiFetch<T>(
   path: string,
@@ -28,17 +42,14 @@ async function apiFetch<T>(
     ...options,
   });
 
-  if (res.status === 401 && typeof window !== "undefined") {
-    window.dispatchEvent(new CustomEvent("auth:unauthorized"));
-  }
-
   if (!res.ok) {
-    let detail = "Erro desconhecido";
-    try {
-      const body = await res.json();
-      detail = body.detail ?? detail;
-    } catch {
-      detail = await res.text().catch(() => detail);
+    const detail = await lerErro(res);
+    // O backend responde 403 (não 401) quando não há sessão válida.
+    const semSessao =
+      res.status === 401 ||
+      (res.status === 403 && /credenciais de autentica/i.test(detail));
+    if (semSessao && path !== "/auth/login" && typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent("auth:unauthorized"));
     }
     throw new Error(detail);
   }
@@ -162,14 +173,11 @@ export async function listarFavoritos(): Promise<ImovelEnriquecido[]> {
   return apiFetch<ImovelEnriquecido[]>("/imoveis/favoritos");
 }
 
-export async function favoritar(
-  numeroImovelCaixa: string,
-  imovel: ImovelEnriquecido,
-): Promise<void> {
+export async function favoritar(numeroImovelCaixa: string): Promise<void> {
   await apiFetch<void>("/imoveis/favoritos", undefined, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ numero_imovel_caixa: numeroImovelCaixa, imovel }),
+    body: JSON.stringify({ numero_imovel_caixa: numeroImovelCaixa }),
   });
 }
 

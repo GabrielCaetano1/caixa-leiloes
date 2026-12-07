@@ -1,0 +1,7 @@
+# Perfil de DESENVOLVIMENTO (SPRING_PROFILES_ACTIVE=dev). Nunca ativar em produção:
+# tem segredo JWT de exemplo e cria usuários e imóveis fictícios.
+app:
+  jwt:
+    secret: ${JWT_SECRET:dev-secret-somente-para-desenvolvimento-local-0123456789}
+  dev:
+    senha: ${DEV_SENHA:dev12345}

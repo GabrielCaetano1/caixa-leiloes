@@ -1,0 +1,45 @@
+spring:
+  application:
+    name: rcleiloes
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/rcleiloes}
+    username: ${DATABASE_USER:rcleiloes}
+    password: ${DATABASE_PASSWORD:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 20MB
+  jackson:
+    default-property-inclusion: always
+
+server:
+  port: ${PORT:8080}
+  forward-headers-strategy: framework
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+app:
+  jwt:
+    # Obrigatório e com no mínimo 32 bytes (HS256). Sem valor default: a aplicação não sobe sem ele.
+    secret: ${JWT_SECRET:}
+    expire-minutes: ${ACCESS_TOKEN_EXPIRE_MINUTES:10080}
+    cookie-name: access_token
+    cookie-secure: ${COOKIE_SECURE:false}
+  cors:
+    allowed-origins: ${CORS_ORIGINS:http://localhost:3000}
+  security:
+    bcrypt-strength: ${BCRYPT_STRENGTH:12}

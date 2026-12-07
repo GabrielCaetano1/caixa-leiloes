@@ -1,5 +1,3 @@
-"use client";
-
 import {
   createContext,
   type ReactNode,
@@ -11,6 +9,7 @@ import {
 import {
   getMe as apiGetMe,
   login as apiLogin,
+  logout as apiLogout,
   register as apiRegister,
   updateMe as apiUpdateMe,
 } from "./api";
@@ -72,13 +71,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const logout = useCallback(async () => {
-    await fetch(
-      `${process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000"}/auth/logout`,
-      {
-        method: "POST",
-        credentials: "include",
-      },
-    ).catch(() => {});
+    await apiLogout().catch(() => {});
     setUser(null);
   }, []);
 

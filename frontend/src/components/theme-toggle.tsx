@@ -1,43 +1,50 @@
-"use client";
-
 import { Moon, Sun } from "lucide-react";
-import { useEffect, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 
+type Tema = "light" | "dark";
+
+function temaAtual(): Tema {
+  return document.documentElement.classList.contains("dark") ? "dark" : "light";
+}
+
 export function ThemeToggle() {
-  const [tema, setTema] = useState<"light" | "dark">("light");
+  const [tema, setTema] = useState<Tema>(temaAtual);
 
-  useEffect(() => {
-    // Inicializa o estado com base no valor real presente na tag html
-    const isDark = document.documentElement.classList.contains("dark");
-    setTema(isDark ? "dark" : "light");
-  }, []);
-
-  const alternarTema = () => {
-    if (tema === "light") {
-      document.documentElement.classList.add("dark");
-      localStorage.setItem("theme", "dark");
-      setTema("dark");
-    } else {
-      document.documentElement.classList.remove("dark");
-      localStorage.setItem("theme", "light");
-      setTema("light");
-    }
+  const alternar = () => {
+    const novo: Tema = tema === "dark" ? "light" : "dark";
+    document.documentElement.classList.toggle("dark", novo === "dark");
+    localStorage.setItem("theme", novo);
+    setTema(novo);
   };
 
   return (
     <Button
       variant="ghost"
       size="icon"
-      className="rounded-full hover:bg-muted"
-      onClick={alternarTema}
-      aria-label="Alternar tema escuro/claro"
+      className="relative overflow-hidden rounded-full"
+      onClick={alternar}
+      aria-label={
+        tema === "dark" ? "Mudar para o tema claro" : "Mudar para o tema escuro"
+      }
     >
-      {tema === "light" ? (
-        <Moon className="size-5 text-primary transition-all duration-300" />
-      ) : (
-        <Sun className="size-5 text-primary transition-all duration-300 rotate-0 scale-100" />
-      )}
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.span
+          key={tema}
+          initial={{ rotate: -90, scale: 0.5, opacity: 0 }}
+          animate={{ rotate: 0, scale: 1, opacity: 1 }}
+          exit={{ rotate: 90, scale: 0.5, opacity: 0 }}
+          transition={{ duration: 0.2 }}
+          className="flex"
+        >
+          {tema === "dark" ? (
+            <Sun className="size-5" aria-hidden="true" />
+          ) : (
+            <Moon className="size-5" aria-hidden="true" />
+          )}
+        </motion.span>
+      </AnimatePresence>
     </Button>
   );
 }

@@ -1,0 +1,1500 @@
+{
+  "admin_delete_existente_BUG_400": {
+    "body": "",
+    "cookies": {},
+    "status": 400
+  },
+  "admin_delete_inexistente": {
+    "body": {
+      "detail": "Usuário não encontrado"
+    },
+    "cookies": {},
+    "status": 400
+  },
+  "admin_patch": {
+    "body": {
+      "ativo": true,
+      "criado_em": "2026-12-06T21:23:05.131038-03:00",
+      "email": "user@teste.com",
+      "id": 2,
+      "nome": "Usuario Renomeado",
+      "role": "user"
+    },
+    "cookies": {},
+    "status": 200
+  },
+  "admin_patch_inexistente": {
+    "body": {
+      "detail": "Usuário não encontrado"
+    },
+    "cookies": {},
+    "status": 404
+  },
+  "comparativo_regional": {
+    "body": {
+      "comparativo": {
+        "por_regiao": {
+          "CE|FORTALEZA": {
+            "avaliacao_mediana": 300000.0,
+            "desconto_mediano_pct": 33.33,
+            "melhor_oportunidade_link": "http://x/1",
+            "melhor_oportunidade_score": 55,
+            "preco_mediano": 200000.0,
+            "quantidade": 3,
+            "score_final_mediano": 15.0
+          }
+        },
+        "total_analisados": 3
+      },
+      "imoveis": [
+        {
+          "acao_judicial": false,
+          "avaliacao": 250000.0,
+          "cidade": "Fortaleza",
+          "cidade_codigo_caixa": "1234",
+          "codigo_modalidade_caixa": "33",
+          "decisao": "ANALISAR",
+          "desconto": 64.0,
+          "documentacao": {
+            "alerta_matricula": true,
+            "checklist_cartorio": [
+              "Ler PDF do edital (link em imovel.edital, se existir).",
+              "Pedir certidão de matrícula atualizada e ônus ao cartório.",
+              "Verificar averbação de benfeitorias e regularidade fiscal (IPTU/condomínio)."
+            ],
+            "resumo": "Averbação não inferida automaticamente. Somente edital + matrícula confirmam situação real.",
+            "status_averbacao": "INDETERMINADO_PELO_SITE"
+          },
+          "edital": null,
+          "estado": "CE",
+          "financeiro": {
+            "aliquota_itbi_estimada": 0.04,
+            "avaliacao": 250000.0,
+            "cartorio": 3500,
+            "certidoes": 500,
+            "custo_total": 104000.0,
+            "debitos_estimados": 0,
+            "itbi": 10000.0,
+            "observacoes_financeiras": [],
+            "preco": 90000.0,
+            "valor_base": 250000.0
+          },
+          "imagem_url": null,
+          "indicio_averbacao_positiva": false,
+          "iptu_pendente": false,
+          "juridico": {
+            "ocupacao": "DESOCUPADO",
+            "penalidade_juridica": -10,
+            "risco_juridico": "BAIXO",
+            "riscos": [
+              "Matrícula não verificada."
+            ]
+          },
+          "link": "http://x/1",
+          "mercado": {
+            "preco": 90000.0,
+            "preco_sobre_avaliacao": 0.36,
+            "referencia_institucional": {
+              "desconto_vs_avaliacao_caixa_pct": 64.0,
+              "interpretacao": "Percentual abaixo é desconto em relação à avaliação divulgada pela Caixa, não a uma média OLX ou FIPE imobiliária.",
+              "tipo": "avaliacao_caixa",
+              "valor": 250000.0
+            }
+          },
+          "modalidade": "Venda Online",
+          "nao_averbado": false,
+          "nao_averbado_detalhe": false,
+          "narrativa": {
+            "fonte": "template",
+            "modelo": null,
+            "texto": "Decisão sugerida (heurística): ANALISAR.\nScore final: 55 (financeiro 65, penalidades jurídicas -10).\nDesconto em relação à avaliação Caixa: 64.0%.\nOcupação: DESOCUPADO — risco jurídico BAIXO.\nCusto total estimado (comprador): R$ 104,000.00 (ITBI estimado R$ 10,000.00, alíquota estimada 0.04).\nAverbação (inferência site): INDETERMINADO_PELO_SITE. Averbação não inferida automaticamente. Somente edital + matrícula confirmam situação real.\nAlertas: Matrícula não verificada."
+          },
+          "numero_imovel_caixa": "80000",
+          "ocupacao": "DESOCUPADO",
+          "ocupacao_detalhe": null,
+          "possui_condominio": false,
+          "preco": 90000.0,
+          "score_final": 55,
+          "score_financeiro": 65,
+          "sem_matricula_atualizada": true,
+          "titulo": "CASA - RUA A, 10"
+        },
+        {
+          "acao_judicial": false,
+          "avaliacao": 300000.0,
+          "cidade": "Fortaleza",
+          "cidade_codigo_caixa": "1234",
+          "codigo_modalidade_caixa": "14",
+          "decisao": "EVITAR",
+          "desconto": 33.33,
+          "documentacao": {
+            "alerta_matricula": true,
+            "checklist_cartorio": [
+              "Ler PDF do edital (link em imovel.edital, se existir).",
+              "Pedir certidão de matrícula atualizada e ônus ao cartório.",
+              "Verificar averbação de benfeitorias e regularidade fiscal (IPTU/condomínio)."
+            ],
+            "resumo": "Averbação não inferida automaticamente. Somente edital + matrícula confirmam situação real.",
+            "status_averbacao": "INDETERMINADO_PELO_SITE"
+          },
+          "edital": null,
+          "estado": "CE",
+          "financeiro": {
+            "aliquota_itbi_estimada": 0.04,
+            "avaliacao": 300000.0,
+            "cartorio": 3500,
+            "certidoes": 500,
+            "custo_total": 221000.0,
+            "debitos_estimados": 5000,
+            "itbi": 12000.0,
+            "observacoes_financeiras": [
+              "Possível débito de condomínio"
+            ],
+            "preco": 200000.0,
+            "valor_base": 300000.0
+          },
+          "imagem_url": null,
+          "indicio_averbacao_positiva": false,
+          "iptu_pendente": false,
+          "juridico": {
+            "ocupacao": "DESOCUPADO",
+            "penalidade_juridica": -25,
+            "risco_juridico": "BAIXO",
+            "riscos": [
+              "Possível débito de condomínio.",
+              "Matrícula não verificada."
+            ]
+          },
+          "link": "http://x/1",
+          "mercado": {
+            "preco": 200000.0,
+            "preco_sobre_avaliacao": 0.6667,
+            "referencia_institucional": {
+              "desconto_vs_avaliacao_caixa_pct": 33.33,
+              "interpretacao": "Percentual abaixo é desconto em relação à avaliação divulgada pela Caixa, não a uma média OLX ou FIPE imobiliária.",
+              "tipo": "avaliacao_caixa",
+              "valor": 300000.0
+            }
+          },
+          "modalidade": "Leilão SFI - Edital Único",
+          "nao_averbado": false,
+          "nao_averbado_detalhe": false,
+          "narrativa": {
+            "fonte": "template",
+            "modelo": null,
+            "texto": "Decisão sugerida (heurística): EVITAR.\nScore final: 15 (financeiro 40, penalidades jurídicas -25).\nDesconto em relação à avaliação Caixa: 33.33%.\nOcupação: DESOCUPADO — risco jurídico BAIXO.\nCusto total estimado (comprador): R$ 221,000.00 (ITBI estimado R$ 12,000.00, alíquota estimada 0.04).\nAverbação (inferência site): INDETERMINADO_PELO_SITE. Averbação não inferida automaticamente. Somente edital + matrícula confirmam situação real.\nAlertas: Possível débito de condomínio.; Matrícula não verificada."
+          },
+          "numero_imovel_caixa": "80001",
+          "ocupacao": "DESOCUPADO",
+          "ocupacao_detalhe": null,
+          "possui_condominio": true,
+          "preco": 200000.0,
+          "score_final": 15,
+          "score_financeiro": 40,
+          "sem_matricula_atualizada": true,
+          "titulo": "CASA - RUA A, 10"
+        },
+        {
+          "acao_judicial": true,
+          "avaliacao": 500000.0,
+          "cidade": "Fortaleza",
+          "cidade_codigo_caixa": "1234",
+          "codigo_modalidade_caixa": "21",
+          "decisao": "EVITAR",
+          "desconto": 10.0,
+          "documentacao": {
+            "alerta_matricula": true,
+            "checklist_cartorio": [
+              "Ler PDF do edital (link em imovel.edital, se existir).",
+              "Pedir certidão de matrícula atualizada e ônus ao cartório.",
+              "Verificar averbação de benfeitorias e regularidade fiscal (IPTU/condomínio)."
+            ],
+            "resumo": "Averbação não inferida automaticamente. Somente edital + matrícula confirmam situação real.",
+            "status_averbacao": "INDETERMINADO_PELO_SITE"
+          },
+          "edital": null,
+          "estado": "CE",
+          "financeiro": {
+            "aliquota_itbi_estimada": 0.04,
+            "avaliacao": 500000.0,
+            "cartorio": 5000,
+            "certidoes": 500,
+            "custo_total": 475500.0,
+            "debitos_estimados": 0,
+            "itbi": 20000.0,
+            "observacoes_financeiras": [],
+            "preco": 450000.0,
+            "valor_base": 500000.0
+          },
+          "imagem_url": null,
+          "indicio_averbacao_positiva": false,
+          "iptu_pendente": false,
+          "juridico": {
+            "ocupacao": "OCUPADO",
+            "penalidade_juridica": -90,
+            "risco_juridico": "ALTO",
+            "riscos": [
+              "Imóvel ocupado: possível ação de despejo ou acordo.",
+              "Matrícula não verificada.",
+              "Possível ação judicial ou ônus."
+            ]
+          },
+          "link": "http://x/1",
+          "mercado": {
+            "preco": 450000.0,
+            "preco_sobre_avaliacao": 0.9,
+            "referencia_institucional": {
+              "desconto_vs_avaliacao_caixa_pct": 10.0,
+              "interpretacao": "Percentual abaixo é desconto em relação à avaliação divulgada pela Caixa, não a uma média OLX ou FIPE imobiliária.",
+              "tipo": "avaliacao_caixa",
+              "valor": 500000.0
+            }
+          },
+          "modalidade": "Licitação Aberta",
+          "nao_averbado": false,
+          "nao_averbado_detalhe": false,
+          "narrativa": {
+            "fonte": "template",
+            "modelo": null,
+            "texto": "Decisão sugerida (heurística): EVITAR.\nScore final: -85 (financeiro 5, penalidades jurídicas -90).\nDesconto em relação à avaliação Caixa: 10.0%.\nOcupação: OCUPADO — risco jurídico ALTO.\nCusto total estimado (comprador): R$ 475,500.00 (ITBI estimado R$ 20,000.00, alíquota estimada 0.04).\nAverbação (inferência site): INDETERMINADO_PELO_SITE. Averbação não inferida automaticamente. Somente edital + matrícula confirmam situação real.\nAlertas: Imóvel ocupado: possível ação de despejo ou acordo.; Matrícula não verificada.; Possível ação judicial ou ônus."
+          },
+          "numero_imovel_caixa": "80002",
+          "ocupacao": "OCUPADO",
+          "ocupacao_detalhe": null,
+          "possui_condominio": false,
+          "preco": 450000.0,
+          "score_final": -85,
+          "score_financeiro": 5,
+          "sem_matricula_atualizada": true,
+          "titulo": "CASA - RUA A, 10"
+        }
+      ]
+    },
+    "cookies": {},
+    "status": 200
+  },
+  "favoritos_delete": {
+    "body": {
+      "detail": "Removido dos favoritos com sucesso"
+    },
+    "cookies": {},
+    "status": 200
+  },
+  "favoritos_lista": {
+    "body": [
+      {
+        "acao_judicial": false,
+        "avaliacao": 250000.0,
+        "cidade": "Fortaleza",
+        "cidade_codigo_caixa": "1234",
+        "codigo_modalidade_caixa": "33",
+        "decisao": "ANALISAR",
+        "desconto": 64.0,
+        "documentacao": {
+          "alerta_matricula": true,
+          "checklist_cartorio": [
+            "Ler PDF do edital (link em imovel.edital, se existir).",
+            "Pedir certidão de matrícula atualizada e ônus ao cartório.",
+            "Verificar averbação de benfeitorias e regularidade fiscal (IPTU/condomínio)."
+          ],
+          "resumo": "Averbação não inferida automaticamente. Somente edital + matrícula confirmam situação real.",
+          "status_averbacao": "INDETERMINADO_PELO_SITE"
+        },
+        "edital": null,
+        "estado": "CE",
+        "financeiro": {
+          "aliquota_itbi_estimada": 0.04,
+          "avaliacao": 250000.0,
+          "cartorio": 3500,
+          "certidoes": 500,
+          "custo_total": 104000.0,
+          "debitos_estimados": 0,
+          "itbi": 10000.0,
+          "observacoes_financeiras": [],
+          "preco": 90000.0,
+          "valor_base": 250000.0
+        },
+        "imagem_url": null,
+        "indicio_averbacao_positiva": false,
+        "iptu_pendente": false,
+        "juridico": {
+          "ocupacao": "DESOCUPADO",
+          "penalidade_juridica": -10,
+          "risco_juridico": "BAIXO",
+          "riscos": [
+            "Matrícula não verificada."
+          ]
+        },
+        "link": "http://x/1",
+        "mercado": {
+          "preco": 90000.0,
+          "preco_sobre_avaliacao": 0.36,
+          "referencia_institucional": {
+            "desconto_vs_avaliacao_caixa_pct": 64.0,
+            "interpretacao": "Percentual abaixo é desconto em relação à avaliação divulgada pela Caixa, não a uma média OLX ou FIPE imobiliária.",
+            "tipo": "avaliacao_caixa",
+            "valor": 250000.0
+          }
+        },
+        "modalidade": "Venda Online",
+        "nao_averbado": false,
+        "nao_averbado_detalhe": false,
+        "narrativa": {
+          "fonte": "template",
+          "modelo": null,
+          "texto": "Decisão sugerida (heurística): ANALISAR.\nScore final: 55 (financeiro 65, penalidades jurídicas -10).\nDesconto em relação à avaliação Caixa: 64.0%.\nOcupação: DESOCUPADO — risco jurídico BAIXO.\nCusto total estimado (comprador): R$ 104,000.00 (ITBI estimado R$ 10,000.00, alíquota estimada 0.04).\nAverbação (inferência site): INDETERMINADO_PELO_SITE. Averbação não inferida automaticamente. Somente edital + matrícula confirmam situação real.\nAlertas: Matrícula não verificada."
+        },
+        "numero_imovel_caixa": "80000",
+        "ocupacao": "DESOCUPADO",
+        "ocupacao_detalhe": null,
+        "possui_condominio": false,
+        "preco": 90000.0,
+        "score_final": 55,
+        "score_financeiro": 65,
+        "sem_matricula_atualizada": true,
+        "titulo": "CASA - RUA A, 10"
+      }
+    ],
+    "cookies": {},
+    "status": 200
+  },
+  "favoritos_post": {
+    "body": {
+      "detail": "Favoritado com sucesso"
+    },
+    "cookies": {},
+    "status": 201
+  },
+  "favoritos_post_sem_numero": {
+    "body": {
+      "detail": "numero_imovel_caixa é obrigatório"
+    },
+    "cookies": {},
+    "status": 400
+  },
+  "favoritos_vazio": {
+    "body": [],
+    "cookies": {},
+    "status": 200
+  },
+  "home": {
+    "body": {
+      "documentacao": "/docs",
+      "mensagem": "API de Imoveis rodando (Django) 🚀",
+      "status": "online"
+    },
+    "cookies": {},
+    "status": 200
+  },
+  "imoveis_envelope": {
+    "body": {
+      "avisos_caixa": [
+        "Resultados obtidos do cache local (atualizado em 07/12/2026 00:23)."
+      ],
+      "imoveis": [
+        {
+          "acao_judicial": false,
+          "avaliacao": 250000.0,
+          "cidade": "Fortaleza",
+          "cidade_codigo_caixa": "1234",
+          "codigo_modalidade_caixa": "33",
+          "decisao": "ANALISAR",
+          "desconto": 64.0,
+          "documentacao": {
+            "alerta_matricula": true,
+            "checklist_cartorio": [
+              "Ler PDF do edital (link em imovel.edital, se existir).",
+              "Pedir certidão de matrícula atualizada e ônus ao cartório.",
+              "Verificar averbação de benfeitorias e regularidade fiscal (IPTU/condomínio)."
+            ],
+            "resumo": "Averbação não inferida automaticamente. Somente edital + matrícula confirmam situação real.",
+            "status_averbacao": "INDETERMINADO_PELO_SITE"
+          },
+          "edital": null,
+          "estado": "CE",
+          "financeiro": {
+            "aliquota_itbi_estimada": 0.04,
+            "avaliacao": 250000.0,
+            "cartorio": 3500,
+            "certidoes": 500,
+            "custo_total": 104000.0,
+            "debitos_estimados": 0,
+            "itbi": 10000.0,
+            "observacoes_financeiras": [],
+            "preco": 90000.0,
+            "valor_base": 250000.0
+          },
+          "imagem_url": null,
+          "indicio_averbacao_positiva": false,
+          "iptu_pendente": false,
+          "juridico": {
+            "ocupacao": "DESOCUPADO",
+            "penalidade_juridica": -10,
+            "risco_juridico": "BAIXO",
+            "riscos": [
+              "Matrícula não verificada."
+            ]
+          },
+          "link": "http://x/1",
+          "mercado": {
+            "preco": 90000.0,
+            "preco_sobre_avaliacao": 0.36,
+            "referencia_institucional": {
+              "desconto_vs_avaliacao_caixa_pct": 64.0,
+              "interpretacao": "Percentual abaixo é desconto em relação à avaliação divulgada pela Caixa, não a uma média OLX ou FIPE imobiliária.",
+              "tipo": "avaliacao_caixa",
+              "valor": 250000.0
+            }
+          },
+          "modalidade": "Venda Online",
+          "nao_averbado": false,
+          "nao_averbado_detalhe": false,
+          "narrativa": {
+            "fonte": "template",
+            "modelo": null,
+            "texto": "Decisão sugerida (heurística): ANALISAR.\nScore final: 55 (financeiro 65, penalidades jurídicas -10).\nDesconto em relação à avaliação Caixa: 64.0%.\nOcupação: DESOCUPADO — risco jurídico BAIXO.\nCusto total estimado (comprador): R$ 104,000.00 (ITBI estimado R$ 10,000.00, alíquota estimada 0.04).\nAverbação (inferência site): INDETERMINADO_PELO_SITE. Averbação não inferida automaticamente. Somente edital + matrícula confirmam situação real.\nAlertas: Matrícula não verificada."
+          },
+          "numero_imovel_caixa": "80000",
+          "ocupacao": "DESOCUPADO",
+          "ocupacao_detalhe": null,
+          "possui_condominio": false,
+          "preco": 90000.0,
+          "score_final": 55,
+          "score_financeiro": 65,
+          "sem_matricula_atualizada": true,
+          "titulo": "CASA - RUA A, 10"
+        },
+        {
+          "acao_judicial": false,
+          "avaliacao": 300000.0,
+          "cidade": "Fortaleza",
+          "cidade_codigo_caixa": "1234",
+          "codigo_modalidade_caixa": "14",
+          "decisao": "EVITAR",
+          "desconto": 33.33,
+          "documentacao": {
+            "alerta_matricula": true,
+            "checklist_cartorio": [
+              "Ler PDF do edital (link em imovel.edital, se existir).",
+              "Pedir certidão de matrícula atualizada e ônus ao cartório.",
+              "Verificar averbação de benfeitorias e regularidade fiscal (IPTU/condomínio)."
+            ],
+            "resumo": "Averbação não inferida automaticamente. Somente edital + matrícula confirmam situação real.",
+            "status_averbacao": "INDETERMINADO_PELO_SITE"
+          },
+          "edital": null,
+          "estado": "CE",
+          "financeiro": {
+            "aliquota_itbi_estimada": 0.04,
+            "avaliacao": 300000.0,
+            "cartorio": 3500,
+            "certidoes": 500,
+            "custo_total": 221000.0,
+            "debitos_estimados": 5000,
+            "itbi": 12000.0,
+            "observacoes_financeiras": [
+              "Possível débito de condomínio"
+            ],
+            "preco": 200000.0,
+            "valor_base": 300000.0
+          },
+          "imagem_url": null,
+          "indicio_averbacao_positiva": false,
+          "iptu_pendente": false,
+          "juridico": {
+            "ocupacao": "DESOCUPADO",
+            "penalidade_juridica": -25,
+            "risco_juridico": "BAIXO",
+            "riscos": [
+              "Possível débito de condomínio.",
+              "Matrícula não verificada."
+            ]
+          },
+          "link": "http://x/1",
+          "mercado": {
+            "preco": 200000.0,
+            "preco_sobre_avaliacao": 0.6667,
+            "referencia_institucional": {
+              "desconto_vs_avaliacao_caixa_pct": 33.33,
+              "interpretacao": "Percentual abaixo é desconto em relação à avaliação divulgada pela Caixa, não a uma média OLX ou FIPE imobiliária.",
+              "tipo": "avaliacao_caixa",
+              "valor": 300000.0
+            }
+          },
+          "modalidade": "Leilão SFI - Edital Único",
+          "nao_averbado": false,
+          "nao_averbado_detalhe": false,
+          "narrativa": {
+            "fonte": "template",
+            "modelo": null,
+            "texto": "Decisão sugerida (heurística): EVITAR.\nScore final: 15 (financeiro 40, penalidades jurídicas -25).\nDesconto em relação à avaliação Caixa: 33.33%.\nOcupação: DESOCUPADO — risco jurídico BAIXO.\nCusto total estimado (comprador): R$ 221,000.00 (ITBI estimado R$ 12,000.00, alíquota estimada 0.04).\nAverbação (inferência site): INDETERMINADO_PELO_SITE. Averbação não inferida automaticamente. Somente edital + matrícula confirmam situação real.\nAlertas: Possível débito de condomínio.; Matrícula não verificada."
+          },
+          "numero_imovel_caixa": "80001",
+          "ocupacao": "DESOCUPADO",
+          "ocupacao_detalhe": null,
+          "possui_condominio": true,
+          "preco": 200000.0,
+          "score_final": 15,
+          "score_financeiro": 40,
+          "sem_matricula_atualizada": true,
+          "titulo": "CASA - RUA A, 10"
+        },
+        {
+          "acao_judicial": true,
+          "avaliacao": 500000.0,
+          "cidade": "Fortaleza",
+          "cidade_codigo_caixa": "1234",
+          "codigo_modalidade_caixa": "21",
+          "decisao": "EVITAR",
+          "desconto": 10.0,
+          "documentacao": {
+            "alerta_matricula": true,
+            "checklist_cartorio": [
+              "Ler PDF do edital (link em imovel.edital, se existir).",
+              "Pedir certidão de matrícula atualizada e ônus ao cartório.",
+              "Verificar averbação de benfeitorias e regularidade fiscal (IPTU/condomínio)."
+            ],
+            "resumo": "Averbação não inferida automaticamente. Somente edital + matrícula confirmam situação real.",
+            "status_averbacao": "INDETERMINADO_PELO_SITE"
+          },
+          "edital": null,
+          "estado": "CE",
+          "financeiro": {
+            "aliquota_itbi_estimada": 0.04,
+            "avaliacao": 500000.0,
+            "cartorio": 5000,
+            "certidoes": 500,
+            "custo_total": 475500.0,
+            "debitos_estimados": 0,
+            "itbi": 20000.0,
+            "observacoes_financeiras": [],
+            "preco": 450000.0,
+            "valor_base": 500000.0
+          },
+          "imagem_url": null,
+          "indicio_averbacao_positiva": false,
+          "iptu_pendente": false,
+          "juridico": {
+            "ocupacao": "OCUPADO",
+            "penalidade_juridica": -90,
+            "risco_juridico": "ALTO",
+            "riscos": [
+              "Imóvel ocupado: possível ação de despejo ou acordo.",
+              "Matrícula não verificada.",
+              "Possível ação judicial ou ônus."
+            ]
+          },
+          "link": "http://x/1",
+          "mercado": {
+            "preco": 450000.0,
+            "preco_sobre_avaliacao": 0.9,
+            "referencia_institucional": {
+              "desconto_vs_avaliacao_caixa_pct": 10.0,
+              "interpretacao": "Percentual abaixo é desconto em relação à avaliação divulgada pela Caixa, não a uma média OLX ou FIPE imobiliária.",
+              "tipo": "avaliacao_caixa",
+              "valor": 500000.0
+            }
+          },
+          "modalidade": "Licitação Aberta",
+          "nao_averbado": false,
+          "nao_averbado_detalhe": false,
+          "narrativa": {
+            "fonte": "template",
+            "modelo": null,
+            "texto": "Decisão sugerida (heurística): EVITAR.\nScore final: -85 (financeiro 5, penalidades jurídicas -90).\nDesconto em relação à avaliação Caixa: 10.0%.\nOcupação: OCUPADO — risco jurídico ALTO.\nCusto total estimado (comprador): R$ 475,500.00 (ITBI estimado R$ 20,000.00, alíquota estimada 0.04).\nAverbação (inferência site): INDETERMINADO_PELO_SITE. Averbação não inferida automaticamente. Somente edital + matrícula confirmam situação real.\nAlertas: Imóvel ocupado: possível ação de despejo ou acordo.; Matrícula não verificada.; Possível ação judicial ou ônus."
+          },
+          "numero_imovel_caixa": "80002",
+          "ocupacao": "OCUPADO",
+          "ocupacao_detalhe": null,
+          "possui_condominio": false,
+          "preco": 450000.0,
+          "score_final": -85,
+          "score_financeiro": 5,
+          "sem_matricula_atualizada": true,
+          "titulo": "CASA - RUA A, 10"
+        }
+      ]
+    },
+    "cookies": {},
+    "status": 200
+  },
+  "imoveis_filtro_modalidade": {
+    "body": [
+      {
+        "acao_judicial": false,
+        "avaliacao": 300000.0,
+        "cidade": "Fortaleza",
+        "cidade_codigo_caixa": "1234",
+        "codigo_modalidade_caixa": "14",
+        "decisao": "EVITAR",
+        "desconto": 33.33,
+        "documentacao": {
+          "alerta_matricula": true,
+          "checklist_cartorio": [
+            "Ler PDF do edital (link em imovel.edital, se existir).",
+            "Pedir certidão de matrícula atualizada e ônus ao cartório.",
+            "Verificar averbação de benfeitorias e regularidade fiscal (IPTU/condomínio)."
+          ],
+          "resumo": "Averbação não inferida automaticamente. Somente edital + matrícula confirmam situação real.",
+          "status_averbacao": "INDETERMINADO_PELO_SITE"
+        },
+        "edital": null,
+        "estado": "CE",
+        "financeiro": {
+          "aliquota_itbi_estimada": 0.04,
+          "avaliacao": 300000.0,
+          "cartorio": 3500,
+          "certidoes": 500,
+          "custo_total": 221000.0,
+          "debitos_estimados": 5000,
+          "itbi": 12000.0,
+          "observacoes_financeiras": [
+            "Possível débito de condomínio"
+          ],
+          "preco": 200000.0,
+          "valor_base": 300000.0
+        },
+        "imagem_url": null,
+        "indicio_averbacao_positiva": false,
+        "iptu_pendente": false,
+        "juridico": {
+          "ocupacao": "DESOCUPADO",
+          "penalidade_juridica": -25,
+          "risco_juridico": "BAIXO",
+          "riscos": [
+            "Possível débito de condomínio.",
+            "Matrícula não verificada."
+          ]
+        },
+        "link": "http://x/1",
+        "mercado": {
+          "preco": 200000.0,
+          "preco_sobre_avaliacao": 0.6667,
+          "referencia_institucional": {
+            "desconto_vs_avaliacao_caixa_pct": 33.33,
+            "interpretacao": "Percentual abaixo é desconto em relação à avaliação divulgada pela Caixa, não a uma média OLX ou FIPE imobiliária.",
+            "tipo": "avaliacao_caixa",
+            "valor": 300000.0
+          }
+        },
+        "modalidade": "Leilão SFI - Edital Único",
+        "nao_averbado": false,
+        "nao_averbado_detalhe": false,
+        "narrativa": {
+          "fonte": "template",
+          "modelo": null,
+          "texto": "Decisão sugerida (heurística): EVITAR.\nScore final: 15 (financeiro 40, penalidades jurídicas -25).\nDesconto em relação à avaliação Caixa: 33.33%.\nOcupação: DESOCUPADO — risco jurídico BAIXO.\nCusto total estimado (comprador): R$ 221,000.00 (ITBI estimado R$ 12,000.00, alíquota estimada 0.04).\nAverbação (inferência site): INDETERMINADO_PELO_SITE. Averbação não inferida automaticamente. Somente edital + matrícula confirmam situação real.\nAlertas: Possível débito de condomínio.; Matrícula não verificada."
+        },
+        "numero_imovel_caixa": "80001",
+        "ocupacao": "DESOCUPADO",
+        "ocupacao_detalhe": null,
+        "possui_condominio": true,
+        "preco": 200000.0,
+        "score_final": 15,
+        "score_financeiro": 40,
+        "sem_matricula_atualizada": true,
+        "titulo": "CASA - RUA A, 10"
+      },
+      {
+        "acao_judicial": true,
+        "avaliacao": 500000.0,
+        "cidade": "Fortaleza",
+        "cidade_codigo_caixa": "1234",
+        "codigo_modalidade_caixa": "21",
+        "decisao": "EVITAR",
+        "desconto": 10.0,
+        "documentacao": {
+          "alerta_matricula": true,
+          "checklist_cartorio": [
+            "Ler PDF do edital (link em imovel.edital, se existir).",
+            "Pedir certidão de matrícula atualizada e ônus ao cartório.",
+            "Verificar averbação de benfeitorias e regularidade fiscal (IPTU/condomínio)."
+          ],
+          "resumo": "Averbação não inferida automaticamente. Somente edital + matrícula confirmam situação real.",
+          "status_averbacao": "INDETERMINADO_PELO_SITE"
+        },
+        "edital": null,
+        "estado": "CE",
+        "financeiro": {
+          "aliquota_itbi_estimada": 0.04,
+          "avaliacao": 500000.0,
+          "cartorio": 5000,
+          "certidoes": 500,
+          "custo_total": 475500.0,
+          "debitos_estimados": 0,
+          "itbi": 20000.0,
+          "observacoes_financeiras": [],
+          "preco": 450000.0,
+          "valor_base": 500000.0
+        },
+        "imagem_url": null,
+        "indicio_averbacao_positiva": false,
+        "iptu_pendente": false,
+        "juridico": {
+          "ocupacao": "OCUPADO",
+          "penalidade_juridica": -90,
+          "risco_juridico": "ALTO",
+          "riscos": [
+            "Imóvel ocupado: possível ação de despejo ou acordo.",
+            "Matrícula não verificada.",
+            "Possível ação judicial ou ônus."
+          ]
+        },
+        "link": "http://x/1",
+        "mercado": {
+          "preco": 450000.0,
+          "preco_sobre_avaliacao": 0.9,
+          "referencia_institucional": {
+            "desconto_vs_avaliacao_caixa_pct": 10.0,
+            "interpretacao": "Percentual abaixo é desconto em relação à avaliação divulgada pela Caixa, não a uma média OLX ou FIPE imobiliária.",
+            "tipo": "avaliacao_caixa",
+            "valor": 500000.0
+          }
+        },
+        "modalidade": "Licitação Aberta",
+        "nao_averbado": false,
+        "nao_averbado_detalhe": false,
+        "narrativa": {
+          "fonte": "template",
+          "modelo": null,
+          "texto": "Decisão sugerida (heurística): EVITAR.\nScore final: -85 (financeiro 5, penalidades jurídicas -90).\nDesconto em relação à avaliação Caixa: 10.0%.\nOcupação: OCUPADO — risco jurídico ALTO.\nCusto total estimado (comprador): R$ 475,500.00 (ITBI estimado R$ 20,000.00, alíquota estimada 0.04).\nAverbação (inferência site): INDETERMINADO_PELO_SITE. Averbação não inferida automaticamente. Somente edital + matrícula confirmam situação real.\nAlertas: Imóvel ocupado: possível ação de despejo ou acordo.; Matrícula não verificada.; Possível ação judicial ou ônus."
+        },
+        "numero_imovel_caixa": "80002",
+        "ocupacao": "OCUPADO",
+        "ocupacao_detalhe": null,
+        "possui_condominio": false,
+        "preco": 450000.0,
+        "score_final": -85,
+        "score_financeiro": 5,
+        "sem_matricula_atualizada": true,
+        "titulo": "CASA - RUA A, 10"
+      }
+    ],
+    "cookies": {},
+    "status": 200
+  },
+  "imoveis_lista": {
+    "body": [
+      {
+        "acao_judicial": false,
+        "avaliacao": 250000.0,
+        "cidade": "Fortaleza",
+        "cidade_codigo_caixa": "1234",
+        "codigo_modalidade_caixa": "33",
+        "decisao": "ANALISAR",
+        "desconto": 64.0,
+        "documentacao": {
+          "alerta_matricula": true,
+          "checklist_cartorio": [
+            "Ler PDF do edital (link em imovel.edital, se existir).",
+            "Pedir certidão de matrícula atualizada e ônus ao cartório.",
+            "Verificar averbação de benfeitorias e regularidade fiscal (IPTU/condomínio)."
+          ],
+          "resumo": "Averbação não inferida automaticamente. Somente edital + matrícula confirmam situação real.",
+          "status_averbacao": "INDETERMINADO_PELO_SITE"
+        },
+        "edital": null,
+        "estado": "CE",
+        "financeiro": {
+          "aliquota_itbi_estimada": 0.04,
+          "avaliacao": 250000.0,
+          "cartorio": 3500,
+          "certidoes": 500,
+          "custo_total": 104000.0,
+          "debitos_estimados": 0,
+          "itbi": 10000.0,
+          "observacoes_financeiras": [],
+          "preco": 90000.0,
+          "valor_base": 250000.0
+        },
+        "imagem_url": null,
+        "indicio_averbacao_positiva": false,
+        "iptu_pendente": false,
+        "juridico": {
+          "ocupacao": "DESOCUPADO",
+          "penalidade_juridica": -10,
+          "risco_juridico": "BAIXO",
+          "riscos": [
+            "Matrícula não verificada."
+          ]
+        },
+        "link": "http://x/1",
+        "mercado": {
+          "preco": 90000.0,
+          "preco_sobre_avaliacao": 0.36,
+          "referencia_institucional": {
+            "desconto_vs_avaliacao_caixa_pct": 64.0,
+            "interpretacao": "Percentual abaixo é desconto em relação à avaliação divulgada pela Caixa, não a uma média OLX ou FIPE imobiliária.",
+            "tipo": "avaliacao_caixa",
+            "valor": 250000.0
+          }
+        },
+        "modalidade": "Venda Online",
+        "nao_averbado": false,
+        "nao_averbado_detalhe": false,
+        "narrativa": {
+          "fonte": "template",
+          "modelo": null,
+          "texto": "Decisão sugerida (heurística): ANALISAR.\nScore final: 55 (financeiro 65, penalidades jurídicas -10).\nDesconto em relação à avaliação Caixa: 64.0%.\nOcupação: DESOCUPADO — risco jurídico BAIXO.\nCusto total estimado (comprador): R$ 104,000.00 (ITBI estimado R$ 10,000.00, alíquota estimada 0.04).\nAverbação (inferência site): INDETERMINADO_PELO_SITE. Averbação não inferida automaticamente. Somente edital + matrícula confirmam situação real.\nAlertas: Matrícula não verificada."
+        },
+        "numero_imovel_caixa": "80000",
+        "ocupacao": "DESOCUPADO",
+        "ocupacao_detalhe": null,
+        "possui_condominio": false,
+        "preco": 90000.0,
+        "score_final": 55,
+        "score_financeiro": 65,
+        "sem_matricula_atualizada": true,
+        "titulo": "CASA - RUA A, 10"
+      },
+      {
+        "acao_judicial": false,
+        "avaliacao": 300000.0,
+        "cidade": "Fortaleza",
+        "cidade_codigo_caixa": "1234",
+        "codigo_modalidade_caixa": "14",
+        "decisao": "EVITAR",
+        "desconto": 33.33,
+        "documentacao": {
+          "alerta_matricula": true,
+          "checklist_cartorio": [
+            "Ler PDF do edital (link em imovel.edital, se existir).",
+            "Pedir certidão de matrícula atualizada e ônus ao cartório.",
+            "Verificar averbação de benfeitorias e regularidade fiscal (IPTU/condomínio)."
+          ],
+          "resumo": "Averbação não inferida automaticamente. Somente edital + matrícula confirmam situação real.",
+          "status_averbacao": "INDETERMINADO_PELO_SITE"
+        },
+        "edital": null,
+        "estado": "CE",
+        "financeiro": {
+          "aliquota_itbi_estimada": 0.04,
+          "avaliacao": 300000.0,
+          "cartorio": 3500,
+          "certidoes": 500,
+          "custo_total": 221000.0,
+          "debitos_estimados": 5000,
+          "itbi": 12000.0,
+          "observacoes_financeiras": [
+            "Possível débito de condomínio"
+          ],
+          "preco": 200000.0,
+          "valor_base": 300000.0
+        },
+        "imagem_url": null,
+        "indicio_averbacao_positiva": false,
+        "iptu_pendente": false,
+        "juridico": {
+          "ocupacao": "DESOCUPADO",
+          "penalidade_juridica": -25,
+          "risco_juridico": "BAIXO",
+          "riscos": [
+            "Possível débito de condomínio.",
+            "Matrícula não verificada."
+          ]
+        },
+        "link": "http://x/1",
+        "mercado": {
+          "preco": 200000.0,
+          "preco_sobre_avaliacao": 0.6667,
+          "referencia_institucional": {
+            "desconto_vs_avaliacao_caixa_pct": 33.33,
+            "interpretacao": "Percentual abaixo é desconto em relação à avaliação divulgada pela Caixa, não a uma média OLX ou FIPE imobiliária.",
+            "tipo": "avaliacao_caixa",
+            "valor": 300000.0
+          }
+        },
+        "modalidade": "Leilão SFI - Edital Único",
+        "nao_averbado": false,
+        "nao_averbado_detalhe": false,
+        "narrativa": {
+          "fonte": "template",
+          "modelo": null,
+          "texto": "Decisão sugerida (heurística): EVITAR.\nScore final: 15 (financeiro 40, penalidades jurídicas -25).\nDesconto em relação à avaliação Caixa: 33.33%.\nOcupação: DESOCUPADO — risco jurídico BAIXO.\nCusto total estimado (comprador): R$ 221,000.00 (ITBI estimado R$ 12,000.00, alíquota estimada 0.04).\nAverbação (inferência site): INDETERMINADO_PELO_SITE. Averbação não inferida automaticamente. Somente edital + matrícula confirmam situação real.\nAlertas: Possível débito de condomínio.; Matrícula não verificada."
+        },
+        "numero_imovel_caixa": "80001",
+        "ocupacao": "DESOCUPADO",
+        "ocupacao_detalhe": null,
+        "possui_condominio": true,
+        "preco": 200000.0,
+        "score_final": 15,
+        "score_financeiro": 40,
+        "sem_matricula_atualizada": true,
+        "titulo": "CASA - RUA A, 10"
+      },
+      {
+        "acao_judicial": true,
+        "avaliacao": 500000.0,
+        "cidade": "Fortaleza",
+        "cidade_codigo_caixa": "1234",
+        "codigo_modalidade_caixa": "21",
+        "decisao": "EVITAR",
+        "desconto": 10.0,
+        "documentacao": {
+          "alerta_matricula": true,
+          "checklist_cartorio": [
+            "Ler PDF do edital (link em imovel.edital, se existir).",
+            "Pedir certidão de matrícula atualizada e ônus ao cartório.",
+            "Verificar averbação de benfeitorias e regularidade fiscal (IPTU/condomínio)."
+          ],
+          "resumo": "Averbação não inferida automaticamente. Somente edital + matrícula confirmam situação real.",
+          "status_averbacao": "INDETERMINADO_PELO_SITE"
+        },
+        "edital": null,
+        "estado": "CE",
+        "financeiro": {
+          "aliquota_itbi_estimada": 0.04,
+          "avaliacao": 500000.0,
+          "cartorio": 5000,
+          "certidoes": 500,
+          "custo_total": 475500.0,
+          "debitos_estimados": 0,
+          "itbi": 20000.0,
+          "observacoes_financeiras": [],
+          "preco": 450000.0,
+          "valor_base": 500000.0
+        },
+        "imagem_url": null,
+        "indicio_averbacao_positiva": false,
+        "iptu_pendente": false,
+        "juridico": {
+          "ocupacao": "OCUPADO",
+          "penalidade_juridica": -90,
+          "risco_juridico": "ALTO",
+          "riscos": [
+            "Imóvel ocupado: possível ação de despejo ou acordo.",
+            "Matrícula não verificada.",
+            "Possível ação judicial ou ônus."
+          ]
+        },
+        "link": "http://x/1",
+        "mercado": {
+          "preco": 450000.0,
+          "preco_sobre_avaliacao": 0.9,
+          "referencia_institucional": {
+            "desconto_vs_avaliacao_caixa_pct": 10.0,
+            "interpretacao": "Percentual abaixo é desconto em relação à avaliação divulgada pela Caixa, não a uma média OLX ou FIPE imobiliária.",
+            "tipo": "avaliacao_caixa",
+            "valor": 500000.0
+          }
+        },
+        "modalidade": "Licitação Aberta",
+        "nao_averbado": false,
+        "nao_averbado_detalhe": false,
+        "narrativa": {
+          "fonte": "template",
+          "modelo": null,
+          "texto": "Decisão sugerida (heurística): EVITAR.\nScore final: -85 (financeiro 5, penalidades jurídicas -90).\nDesconto em relação à avaliação Caixa: 10.0%.\nOcupação: OCUPADO — risco jurídico ALTO.\nCusto total estimado (comprador): R$ 475,500.00 (ITBI estimado R$ 20,000.00, alíquota estimada 0.04).\nAverbação (inferência site): INDETERMINADO_PELO_SITE. Averbação não inferida automaticamente. Somente edital + matrícula confirmam situação real.\nAlertas: Imóvel ocupado: possível ação de despejo ou acordo.; Matrícula não verificada.; Possível ação judicial ou ônus."
+        },
+        "numero_imovel_caixa": "80002",
+        "ocupacao": "OCUPADO",
+        "ocupacao_detalhe": null,
+        "possui_condominio": false,
+        "preco": 450000.0,
+        "score_final": -85,
+        "score_financeiro": 5,
+        "sem_matricula_atualizada": true,
+        "titulo": "CASA - RUA A, 10"
+      }
+    ],
+    "cookies": {},
+    "status": 200
+  },
+  "imoveis_sem_estado": {
+    "body": {
+      "detail": "Estado (UF) é obrigatório."
+    },
+    "cookies": {},
+    "status": 400
+  },
+  "imoveis_sem_login": {
+    "body": {
+      "detail": "As credenciais de autenticação não foram fornecidas."
+    },
+    "cookies": {},
+    "status": 403
+  },
+  "login_inativo_senha_certa": {
+    "body": {
+      "detail": "Usuário desativado"
+    },
+    "cookies": {},
+    "status": 403
+  },
+  "login_inexistente": {
+    "body": {
+      "detail": "Email ou senha inválidos"
+    },
+    "cookies": {},
+    "status": 401
+  },
+  "login_ok": {
+    "body": {
+      "ativo": true,
+      "criado_em": "2026-12-06T21:23:05.131038-03:00",
+      "email": "user@teste.com",
+      "id": 2,
+      "nome": "Usuario Teste",
+      "role": "user"
+    },
+    "cookies": {
+      "access_token": {
+        "httponly": true,
+        "max-age": 604800,
+        "path": "/",
+        "samesite": "lax"
+      }
+    },
+    "status": 200
+  },
+  "login_senha_errada": {
+    "body": {
+      "detail": "Email ou senha inválidos"
+    },
+    "cookies": {},
+    "status": 401
+  },
+  "logout": {
+    "body": {
+      "mensagem": "Deslogado com sucesso"
+    },
+    "cookies": {
+      "access_token": {
+        "httponly": "",
+        "max-age": 0,
+        "path": "/",
+        "samesite": ""
+      }
+    },
+    "status": 200
+  },
+  "me": {
+    "body": {
+      "ativo": true,
+      "criado_em": "2026-12-06T21:23:05.131038-03:00",
+      "email": "user@teste.com",
+      "id": 2,
+      "nome": "Usuario Teste",
+      "role": "user"
+    },
+    "cookies": {},
+    "status": 200
+  },
+  "me_patch_email_duplicado": {
+    "body": {
+      "detail": "Email já cadastrado"
+    },
+    "cookies": {},
+    "status": 400
+  },
+  "me_patch_nome": {
+    "body": {
+      "ativo": true,
+      "criado_em": "2026-12-06T21:23:05.131038-03:00",
+      "email": "user@teste.com",
+      "id": 2,
+      "nome": "Usuario Renomeado",
+      "role": "user"
+    },
+    "cookies": {},
+    "status": 200
+  },
+  "me_sem_login": {
+    "body": {
+      "detail": "As credenciais de autenticação não foram fornecidas."
+    },
+    "cookies": {},
+    "status": 403
+  },
+  "oportunidades_default": {
+    "body": [
+      {
+        "acao_judicial": false,
+        "avaliacao": 250000.0,
+        "cidade": "Fortaleza",
+        "cidade_codigo_caixa": "1234",
+        "codigo_modalidade_caixa": "33",
+        "decisao": "ANALISAR",
+        "desconto": 64.0,
+        "documentacao": {
+          "alerta_matricula": true,
+          "checklist_cartorio": [
+            "Ler PDF do edital (link em imovel.edital, se existir).",
+            "Pedir certidão de matrícula atualizada e ônus ao cartório.",
+            "Verificar averbação de benfeitorias e regularidade fiscal (IPTU/condomínio)."
+          ],
+          "resumo": "Averbação não inferida automaticamente. Somente edital + matrícula confirmam situação real.",
+          "status_averbacao": "INDETERMINADO_PELO_SITE"
+        },
+        "edital": null,
+        "estado": "CE",
+        "financeiro": {
+          "aliquota_itbi_estimada": 0.04,
+          "avaliacao": 250000.0,
+          "cartorio": 3500,
+          "certidoes": 500,
+          "custo_total": 104000.0,
+          "debitos_estimados": 0,
+          "itbi": 10000.0,
+          "observacoes_financeiras": [],
+          "preco": 90000.0,
+          "valor_base": 250000.0
+        },
+        "imagem_url": null,
+        "indicio_averbacao_positiva": false,
+        "iptu_pendente": false,
+        "juridico": {
+          "ocupacao": "DESOCUPADO",
+          "penalidade_juridica": -10,
+          "risco_juridico": "BAIXO",
+          "riscos": [
+            "Matrícula não verificada."
+          ]
+        },
+        "link": "http://x/1",
+        "mercado": {
+          "preco": 90000.0,
+          "preco_sobre_avaliacao": 0.36,
+          "referencia_institucional": {
+            "desconto_vs_avaliacao_caixa_pct": 64.0,
+            "interpretacao": "Percentual abaixo é desconto em relação à avaliação divulgada pela Caixa, não a uma média OLX ou FIPE imobiliária.",
+            "tipo": "avaliacao_caixa",
+            "valor": 250000.0
+          }
+        },
+        "modalidade": "Venda Online",
+        "nao_averbado": false,
+        "nao_averbado_detalhe": false,
+        "narrativa": {
+          "fonte": "template",
+          "modelo": null,
+          "texto": "Decisão sugerida (heurística): ANALISAR.\nScore final: 55 (financeiro 65, penalidades jurídicas -10).\nDesconto em relação à avaliação Caixa: 64.0%.\nOcupação: DESOCUPADO — risco jurídico BAIXO.\nCusto total estimado (comprador): R$ 104,000.00 (ITBI estimado R$ 10,000.00, alíquota estimada 0.04).\nAverbação (inferência site): INDETERMINADO_PELO_SITE. Averbação não inferida automaticamente. Somente edital + matrícula confirmam situação real.\nAlertas: Matrícula não verificada."
+        },
+        "numero_imovel_caixa": "80000",
+        "ocupacao": "DESOCUPADO",
+        "ocupacao_detalhe": null,
+        "possui_condominio": false,
+        "preco": 90000.0,
+        "score_final": 55,
+        "score_financeiro": 65,
+        "sem_matricula_atualizada": true,
+        "titulo": "CASA - RUA A, 10"
+      }
+    ],
+    "cookies": {},
+    "status": 200
+  },
+  "oportunidades_incluir_evitar": {
+    "body": [
+      {
+        "acao_judicial": false,
+        "avaliacao": 250000.0,
+        "cidade": "Fortaleza",
+        "cidade_codigo_caixa": "1234",
+        "codigo_modalidade_caixa": "33",
+        "decisao": "ANALISAR",
+        "desconto": 64.0,
+        "documentacao": {
+          "alerta_matricula": true,
+          "checklist_cartorio": [
+            "Ler PDF do edital (link em imovel.edital, se existir).",
+            "Pedir certidão de matrícula atualizada e ônus ao cartório.",
+            "Verificar averbação de benfeitorias e regularidade fiscal (IPTU/condomínio)."
+          ],
+          "resumo": "Averbação não inferida automaticamente. Somente edital + matrícula confirmam situação real.",
+          "status_averbacao": "INDETERMINADO_PELO_SITE"
+        },
+        "edital": null,
+        "estado": "CE",
+        "financeiro": {
+          "aliquota_itbi_estimada": 0.04,
+          "avaliacao": 250000.0,
+          "cartorio": 3500,
+          "certidoes": 500,
+          "custo_total": 104000.0,
+          "debitos_estimados": 0,
+          "itbi": 10000.0,
+          "observacoes_financeiras": [],
+          "preco": 90000.0,
+          "valor_base": 250000.0
+        },
+        "imagem_url": null,
+        "indicio_averbacao_positiva": false,
+        "iptu_pendente": false,
+        "juridico": {
+          "ocupacao": "DESOCUPADO",
+          "penalidade_juridica": -10,
+          "risco_juridico": "BAIXO",
+          "riscos": [
+            "Matrícula não verificada."
+          ]
+        },
+        "link": "http://x/1",
+        "mercado": {
+          "preco": 90000.0,
+          "preco_sobre_avaliacao": 0.36,
+          "referencia_institucional": {
+            "desconto_vs_avaliacao_caixa_pct": 64.0,
+            "interpretacao": "Percentual abaixo é desconto em relação à avaliação divulgada pela Caixa, não a uma média OLX ou FIPE imobiliária.",
+            "tipo": "avaliacao_caixa",
+            "valor": 250000.0
+          }
+        },
+        "modalidade": "Venda Online",
+        "nao_averbado": false,
+        "nao_averbado_detalhe": false,
+        "narrativa": {
+          "fonte": "template",
+          "modelo": null,
+          "texto": "Decisão sugerida (heurística): ANALISAR.\nScore final: 55 (financeiro 65, penalidades jurídicas -10).\nDesconto em relação à avaliação Caixa: 64.0%.\nOcupação: DESOCUPADO — risco jurídico BAIXO.\nCusto total estimado (comprador): R$ 104,000.00 (ITBI estimado R$ 10,000.00, alíquota estimada 0.04).\nAverbação (inferência site): INDETERMINADO_PELO_SITE. Averbação não inferida automaticamente. Somente edital + matrícula confirmam situação real.\nAlertas: Matrícula não verificada."
+        },
+        "numero_imovel_caixa": "80000",
+        "ocupacao": "DESOCUPADO",
+        "ocupacao_detalhe": null,
+        "possui_condominio": false,
+        "preco": 90000.0,
+        "score_final": 55,
+        "score_financeiro": 65,
+        "sem_matricula_atualizada": true,
+        "titulo": "CASA - RUA A, 10"
+      },
+      {
+        "acao_judicial": false,
+        "avaliacao": 300000.0,
+        "cidade": "Fortaleza",
+        "cidade_codigo_caixa": "1234",
+        "codigo_modalidade_caixa": "14",
+        "decisao": "EVITAR",
+        "desconto": 33.33,
+        "documentacao": {
+          "alerta_matricula": true,
+          "checklist_cartorio": [
+            "Ler PDF do edital (link em imovel.edital, se existir).",
+            "Pedir certidão de matrícula atualizada e ônus ao cartório.",
+            "Verificar averbação de benfeitorias e regularidade fiscal (IPTU/condomínio)."
+          ],
+          "resumo": "Averbação não inferida automaticamente. Somente edital + matrícula confirmam situação real.",
+          "status_averbacao": "INDETERMINADO_PELO_SITE"
+        },
+        "edital": null,
+        "estado": "CE",
+        "financeiro": {
+          "aliquota_itbi_estimada": 0.04,
+          "avaliacao": 300000.0,
+          "cartorio": 3500,
+          "certidoes": 500,
+          "custo_total": 221000.0,
+          "debitos_estimados": 5000,
+          "itbi": 12000.0,
+          "observacoes_financeiras": [
+            "Possível débito de condomínio"
+          ],
+          "preco": 200000.0,
+          "valor_base": 300000.0
+        },
+        "imagem_url": null,
+        "indicio_averbacao_positiva": false,
+        "iptu_pendente": false,
+        "juridico": {
+          "ocupacao": "DESOCUPADO",
+          "penalidade_juridica": -25,
+          "risco_juridico": "BAIXO",
+          "riscos": [
+            "Possível débito de condomínio.",
+            "Matrícula não verificada."
+          ]
+        },
+        "link": "http://x/1",
+        "mercado": {
+          "preco": 200000.0,
+          "preco_sobre_avaliacao": 0.6667,
+          "referencia_institucional": {
+            "desconto_vs_avaliacao_caixa_pct": 33.33,
+            "interpretacao": "Percentual abaixo é desconto em relação à avaliação divulgada pela Caixa, não a uma média OLX ou FIPE imobiliária.",
+            "tipo": "avaliacao_caixa",
+            "valor": 300000.0
+          }
+        },
+        "modalidade": "Leilão SFI - Edital Único",
+        "nao_averbado": false,
+        "nao_averbado_detalhe": false,
+        "narrativa": {
+          "fonte": "template",
+          "modelo": null,
+          "texto": "Decisão sugerida (heurística): EVITAR.\nScore final: 15 (financeiro 40, penalidades jurídicas -25).\nDesconto em relação à avaliação Caixa: 33.33%.\nOcupação: DESOCUPADO — risco jurídico BAIXO.\nCusto total estimado (comprador): R$ 221,000.00 (ITBI estimado R$ 12,000.00, alíquota estimada 0.04).\nAverbação (inferência site): INDETERMINADO_PELO_SITE. Averbação não inferida automaticamente. Somente edital + matrícula confirmam situação real.\nAlertas: Possível débito de condomínio.; Matrícula não verificada."
+        },
+        "numero_imovel_caixa": "80001",
+        "ocupacao": "DESOCUPADO",
+        "ocupacao_detalhe": null,
+        "possui_condominio": true,
+        "preco": 200000.0,
+        "score_final": 15,
+        "score_financeiro": 40,
+        "sem_matricula_atualizada": true,
+        "titulo": "CASA - RUA A, 10"
+      },
+      {
+        "acao_judicial": true,
+        "avaliacao": 500000.0,
+        "cidade": "Fortaleza",
+        "cidade_codigo_caixa": "1234",
+        "codigo_modalidade_caixa": "21",
+        "decisao": "EVITAR",
+        "desconto": 10.0,
+        "documentacao": {
+          "alerta_matricula": true,
+          "checklist_cartorio": [
+            "Ler PDF do edital (link em imovel.edital, se existir).",
+            "Pedir certidão de matrícula atualizada e ônus ao cartório.",
+            "Verificar averbação de benfeitorias e regularidade fiscal (IPTU/condomínio)."
+          ],
+          "resumo": "Averbação não inferida automaticamente. Somente edital + matrícula confirmam situação real.",
+          "status_averbacao": "INDETERMINADO_PELO_SITE"
+        },
+        "edital": null,
+        "estado": "CE",
+        "financeiro": {
+          "aliquota_itbi_estimada": 0.04,
+          "avaliacao": 500000.0,
+          "cartorio": 5000,
+          "certidoes": 500,
+          "custo_total": 475500.0,
+          "debitos_estimados": 0,
+          "itbi": 20000.0,
+          "observacoes_financeiras": [],
+          "preco": 450000.0,
+          "valor_base": 500000.0
+        },
+        "imagem_url": null,
+        "indicio_averbacao_positiva": false,
+        "iptu_pendente": false,
+        "juridico": {
+          "ocupacao": "OCUPADO",
+          "penalidade_juridica": -90,
+          "risco_juridico": "ALTO",
+          "riscos": [
+            "Imóvel ocupado: possível ação de despejo ou acordo.",
+            "Matrícula não verificada.",
+            "Possível ação judicial ou ônus."
+          ]
+        },
+        "link": "http://x/1",
+        "mercado": {
+          "preco": 450000.0,
+          "preco_sobre_avaliacao": 0.9,
+          "referencia_institucional": {
+            "desconto_vs_avaliacao_caixa_pct": 10.0,
+            "interpretacao": "Percentual abaixo é desconto em relação à avaliação divulgada pela Caixa, não a uma média OLX ou FIPE imobiliária.",
+            "tipo": "avaliacao_caixa",
+            "valor": 500000.0
+          }
+        },
+        "modalidade": "Licitação Aberta",
+        "nao_averbado": false,
+        "nao_averbado_detalhe": false,
+        "narrativa": {
+          "fonte": "template",
+          "modelo": null,
+          "texto": "Decisão sugerida (heurística): EVITAR.\nScore final: -85 (financeiro 5, penalidades jurídicas -90).\nDesconto em relação à avaliação Caixa: 10.0%.\nOcupação: OCUPADO — risco jurídico ALTO.\nCusto total estimado (comprador): R$ 475,500.00 (ITBI estimado R$ 20,000.00, alíquota estimada 0.04).\nAverbação (inferência site): INDETERMINADO_PELO_SITE. Averbação não inferida automaticamente. Somente edital + matrícula confirmam situação real.\nAlertas: Imóvel ocupado: possível ação de despejo ou acordo.; Matrícula não verificada.; Possível ação judicial ou ônus."
+        },
+        "numero_imovel_caixa": "80002",
+        "ocupacao": "OCUPADO",
+        "ocupacao_detalhe": null,
+        "possui_condominio": false,
+        "preco": 450000.0,
+        "score_final": -85,
+        "score_financeiro": 5,
+        "sem_matricula_atualizada": true,
+        "titulo": "CASA - RUA A, 10"
+      }
+    ],
+    "cookies": {},
+    "status": 200
+  },
+  "register_campos_invalidos": {
+    "body": {
+      "email": [
+        "Insira um endereço de email válido."
+      ],
+      "nome": [
+        "Este campo pode não estar em branco."
+      ],
+      "senha": [
+        "Este campo é obrigatório."
+      ]
+    },
+    "cookies": {},
+    "status": 400
+  },
+  "register_email_duplicado": {
+    "body": {
+      "detail": "Email já cadastrado"
+    },
+    "cookies": {},
+    "status": 400
+  },
+  "register_ok": {
+    "body": {
+      "ativo": true,
+      "criado_em": "2026-12-06T21:23:06.235386-03:00",
+      "email": "novo@teste.com",
+      "id": 4,
+      "nome": "Novo",
+      "role": "user"
+    },
+    "cookies": {
+      "access_token": {
+        "httponly": true,
+        "max-age": 604800,
+        "path": "/",
+        "samesite": "lax"
+      }
+    },
+    "status": 200
+  },
+  "users_como_admin": {
+    "body": [
+      {
+        "ativo": true,
+        "criado_em": "2026-12-06T21:23:06.235386-03:00",
+        "email": "novo@teste.com",
+        "id": 4,
+        "nome": "Novo",
+        "role": "user"
+      },
+      {
+        "ativo": false,
+        "criado_em": "2026-12-06T21:23:05.375810-03:00",
+        "email": "inativo@teste.com",
+        "id": 3,
+        "nome": "Inativo",
+        "role": "user"
+      },
+      {
+        "ativo": true,
+        "criado_em": "2026-12-06T21:23:05.131038-03:00",
+        "email": "user@teste.com",
+        "id": 2,
+        "nome": "Usuario Renomeado",
+        "role": "user"
+      },
+      {
+        "ativo": true,
+        "criado_em": "2026-12-06T21:23:04.881657-03:00",
+        "email": "admin@teste.com",
+        "id": 1,
+        "nome": "Admin Teste",
+        "role": "admin"
+      }
+    ],
+    "cookies": {},
+    "status": 200
+  },
+  "users_como_user": {
+    "body": {
+      "detail": "Você não tem permissão para executar essa ação."
+    },
+    "cookies": {},
+    "status": 403
+  }
+}

@@ -1,45 +1,75 @@
-"use client";
-
-import {
-  AlertTriangle,
-  Building,
-  CheckCircle2,
-  ExternalLink,
-  FileText,
-  Info,
-  MapPin,
-  Shield,
-  XCircle,
-} from "lucide-react";
-import Image from "next/image";
-import { Badge } from "@/components/ui/badge";
+import { AlertTriangle, ExternalLink, Info, MapPin, X } from "lucide-react";
+import { Dialog, Tabs } from "radix-ui";
+import type { ReactNode } from "react";
+import { DecisaoBadge } from "@/components/decisao-badge";
+import { OcupacaoBadge } from "@/components/ocupacao-badge";
+import { PropertyImage } from "@/components/property-image";
+import { ScoreGauge } from "@/components/score-gauge";
 import { Button } from "@/components/ui/button";
 import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { formatarMoeda } from "@/lib/api";
+  CLASSE_TOM,
+  DECISAO,
+  formatarMoeda,
+  formatarMoedaExata,
+  formatarPercentual,
+  TEXTO_TOM,
+  tomDoRisco,
+} from "@/lib/imovel-ui";
 import type { ImovelEnriquecido } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
-function decisaoVariant(decisao: string) {
-  if (decisao === "COMPRAR") return "default" as const;
-  if (decisao === "ANALISAR") return "secondary" as const;
-  return "destructive" as const;
+const ABA =
+  "rounded-lg px-3.5 py-2 text-sm font-medium text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-soft";
+
+function Linha({
+  rotulo,
+  children,
+  forte,
+}: {
+  rotulo: string;
+  children: ReactNode;
+  forte?: boolean;
+}) {
+  return (
+    <div className="flex items-baseline justify-between gap-4 border-b border-border/60 py-2.5 last:border-0">
+      <dt className="text-sm text-muted-foreground">{rotulo}</dt>
+      <dd
+        className={cn(
+          "text-right text-sm tabular-nums",
+          forte && "font-heading text-lg font-semibold",
+        )}
+      >
+        {children}
+      </dd>
+    </div>
+  );
 }
 
-function ocupacaoLabel(ocupacao: string) {
-  if (ocupacao === "DESOCUPADO") return "Desocupado";
-  if (ocupacao === "OCUPADO") return "Ocupado";
-  if (ocupacao === "PROVAVELMENTE_OCUPADO") return "Prov. Ocupado";
-  return ocupacao;
-}
-
-function riscoColor(risco: string) {
-  if (risco === "BAIXO") return "text-emerald-600";
-  if (risco === "ALTO") return "text-destructive";
-  return "text-muted-foreground";
+function Lista({
+  itens,
+  icone: Icone,
+  classe,
+}: {
+  itens: string[];
+  icone: typeof Info;
+  classe: string;
+}) {
+  return (
+    <ul className="space-y-2">
+      {itens.map((item) => (
+        <li
+          key={item}
+          className="flex items-start gap-2 text-sm text-muted-foreground"
+        >
+          <Icone
+            className={cn("mt-0.5 size-4 shrink-0", classe)}
+            aria-hidden="true"
+          />
+          {item}
+        </li>
+      ))}
+    </ul>
+  );
 }
 
 interface PropertyModalProps {
@@ -48,397 +78,266 @@ interface PropertyModalProps {
   onOpenChange: (open: boolean) => void;
 }
 
-function PropertyModal({ imovel, open, onOpenChange }: PropertyModalProps) {
+export function PropertyModal({
+  imovel,
+  open,
+  onOpenChange,
+}: PropertyModalProps) {
+  const local = `${imovel.cidade}/${imovel.estado}`;
+  const { financeiro: fin, juridico: jur, documentacao: doc, mercado } = imovel;
+  const tomRisco = tomDoRisco(jur.risco_juridico);
+
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-3xl p-0 gap-0">
-        <div className="relative h-56 sm:h-72 overflow-hidden">
-          {imovel.imagem_url ? (
-            <Image
+    <Dialog.Root open={open} onOpenChange={onOpenChange}>
+      <Dialog.Portal>
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-foreground/40 backdrop-blur-sm data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0" />
+        <Dialog.Content
+          aria-describedby={undefined}
+          className="fixed inset-x-0 bottom-0 z-50 flex max-h-[92dvh] flex-col overflow-hidden rounded-t-3xl border bg-background shadow-lift outline-none data-[state=open]:animate-in data-[state=open]:slide-in-from-bottom-8 data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 sm:inset-auto sm:left-1/2 sm:top-1/2 sm:max-h-[90dvh] sm:w-[min(48rem,calc(100%-2rem))] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-3xl sm:data-[state=open]:zoom-in-95"
+        >
+          <div className="relative h-44 shrink-0 bg-muted sm:h-60">
+            <PropertyImage
               src={imovel.imagem_url}
               alt=""
-              fill
-              className="object-cover"
-              sizes="(max-width: 768px) 100vw, 768px"
+              iconClassName="size-12"
             />
-          ) : (
-            <div className="flex h-full w-full items-center justify-center bg-muted">
-              <Building className="size-12 text-muted-foreground/40" />
-            </div>
-          )}
-          <div className="absolute bottom-4 left-4 flex items-center gap-2 text-sm text-white drop-shadow-sm">
-            <MapPin className="size-4" />
-            {imovel.cidade}/{imovel.estado}
-          </div>
-          <div className="absolute top-4 left-4 flex flex-wrap gap-2">
-            <span className="rounded-sm bg-primary/80 px-2.5 py-0.5 font-sans text-[10px] font-semibold uppercase tracking-widest text-primary-foreground shadow-sm">
-              {imovel.decisao}
-            </span>
-            <span className="rounded-sm bg-primary/80 px-2.5 py-0.5 font-sans text-[10px] font-semibold uppercase tracking-widest text-primary-foreground/80 shadow-sm">
-              {imovel.modalidade}
-            </span>
-          </div>
-        </div>
-
-        <div className="space-y-6 p-6 pt-4">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <span className="font-sans text-[10px] font-semibold uppercase tracking-wider text-outline">
-                {imovel.desconto > 0 ? "Preço" : "Lance Inicial"}
-              </span>
-              <p className="font-heading text-3xl font-bold text-primary">
-                {formatarMoeda(imovel.preco)}
-              </p>
-            </div>
-            <div className="text-right">
-              <span className="font-sans text-[10px] font-semibold uppercase tracking-wider text-outline">
-                Avaliação
-              </span>
-              <p className="font-heading text-xl font-semibold text-on-surface">
-                {formatarMoeda(imovel.avaliacao)}
+            <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/60 to-transparent" />
+            <Dialog.Close
+              aria-label="Fechar"
+              className="absolute right-3 top-3 flex size-9 items-center justify-center rounded-full bg-background/90 shadow-soft outline-none backdrop-blur focus-visible:ring-3 focus-visible:ring-ring/50"
+            >
+              <X className="size-4" aria-hidden="true" />
+            </Dialog.Close>
+            <div className="absolute bottom-4 left-5 right-5 text-white">
+              <Dialog.Title className="font-heading text-2xl font-semibold drop-shadow">
+                {local}
+              </Dialog.Title>
+              <p className="mt-1 flex items-center gap-1.5 text-sm drop-shadow">
+                <MapPin className="size-3.5" aria-hidden="true" />
+                {imovel.modalidade}
               </p>
             </div>
           </div>
 
-          {imovel.desconto > 0 && (
-            <div className="flex items-center gap-2 rounded-lg bg-emerald-50 px-4 py-2 text-sm text-emerald-700">
-              <CheckCircle2 className="size-4 shrink-0" />
-              Desconto de <strong>{imovel.desconto.toFixed(1)}%</strong> sobre o
-              valor de avaliação
-            </div>
-          )}
-
-          <div className="rounded-lg bg-muted px-4 py-3">
-            <span className="font-sans text-[10px] font-semibold uppercase tracking-wider text-outline">
-              Resumo
-            </span>
-            <p className="mt-1 text-sm text-muted-foreground leading-relaxed">
-              {imovel.titulo}
-            </p>
-          </div>
-
-          <div className="grid grid-cols-2 gap-x-6 gap-y-1.5 text-sm">
-            <div>
-              <span className="font-sans text-[10px] font-semibold uppercase tracking-wider text-outline">
-                Ocupação
-              </span>
-              <p className="mt-0.5 font-body">
-                {ocupacaoLabel(imovel.ocupacao)}
-                {imovel.ocupacao_detalhe && (
-                  <span className="text-muted-foreground">
-                    {" "}
-                    — {imovel.ocupacao_detalhe}
-                  </span>
-                )}
-              </p>
-            </div>
-            <div>
-              <span className="font-sans text-[10px] font-semibold uppercase tracking-wider text-outline">
-                Score Final
-              </span>
-              <p className="mt-0.5 font-body font-semibold">
-                {imovel.score_final}
-              </p>
-            </div>
-            <div>
-              <span className="font-sans text-[10px] font-semibold uppercase tracking-wider text-outline">
-                Condomínio
-              </span>
-              <p className="mt-0.5 font-body">
-                {imovel.possui_condominio ? "Sim" : "Não informado"}
-              </p>
-            </div>
-            <div>
-              <span className="font-sans text-[10px] font-semibold uppercase tracking-wider text-outline">
-                IPTU Pendente
-              </span>
-              <p className="mt-0.5 font-body">
-                {imovel.iptu_pendente ? "Sim" : "Não"}
-              </p>
-            </div>
-            {imovel.numero_imovel_caixa && (
-              <div className="col-span-2">
-                <span className="font-sans text-[10px] font-semibold uppercase tracking-wider text-outline">
-                  Nº Imóvel Caixa
-                </span>
-                <p className="mt-0.5 font-body font-mono text-sm">
-                  {imovel.numero_imovel_caixa}
-                </p>
-              </div>
-            )}
-          </div>
-
-          <div className="border-t border-outline-variant/30 pt-4">
-            <h3 className="font-heading text-base font-semibold mb-3">
-              Análise Financeira
-            </h3>
-            <div className="grid grid-cols-2 gap-x-6 gap-y-1.5 text-sm sm:grid-cols-3">
+          <div className="flex-1 overflow-y-auto p-5 sm:p-6">
+            <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
-                <span className="font-sans text-[10px] font-semibold uppercase tracking-wider text-outline">
-                  Preço
-                </span>
-                <p className="mt-0.5">
-                  {formatarMoeda(imovel.financeiro.preco)}
+                <p className="text-sm text-muted-foreground">Preço</p>
+                <p className="font-heading text-3xl font-semibold tabular-nums">
+                  {formatarMoeda(imovel.preco)}
                 </p>
-              </div>
-              <div>
-                <span className="font-sans text-[10px] font-semibold uppercase tracking-wider text-outline">
-                  Avaliação
-                </span>
-                <p className="mt-0.5">
-                  {formatarMoeda(imovel.financeiro.avaliacao)}
-                </p>
-              </div>
-              <div>
-                <span className="font-sans text-[10px] font-semibold uppercase tracking-wider text-outline">
-                  ITBI
-                </span>
-                <p className="mt-0.5">
-                  {formatarMoeda(imovel.financeiro.itbi)}
-                </p>
-              </div>
-              <div>
-                <span className="font-sans text-[10px] font-semibold uppercase tracking-wider text-outline">
-                  Cartório
-                </span>
-                <p className="mt-0.5">
-                  {formatarMoeda(imovel.financeiro.cartorio)}
-                </p>
-              </div>
-              <div>
-                <span className="font-sans text-[10px] font-semibold uppercase tracking-wider text-outline">
-                  Certidões
-                </span>
-                <p className="mt-0.5">
-                  {formatarMoeda(imovel.financeiro.certidoes)}
-                </p>
-              </div>
-              <div>
-                <span className="font-sans text-[10px] font-semibold uppercase tracking-wider text-outline">
-                  Débitos Estimados
-                </span>
-                <p className="mt-0.5">
-                  {formatarMoeda(imovel.financeiro.debitos_estimados)}
-                </p>
-              </div>
-              <div className="col-span-2 sm:col-span-3 border-t border-outline-variant/20 pt-2">
-                <span className="font-sans text-[10px] font-semibold uppercase tracking-wider text-outline">
-                  Custo Total Estimado
-                </span>
-                <p className="mt-0.5 font-heading text-lg font-bold text-primary">
-                  {formatarMoeda(imovel.financeiro.custo_total)}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div className="border-t border-outline-variant/30 pt-4">
-            <h3 className="font-heading text-base font-semibold mb-3">
-              Análise Jurídica
-            </h3>
-            <div className="grid grid-cols-2 gap-x-6 gap-y-1.5 text-sm">
-              <div>
-                <span className="font-sans text-[10px] font-semibold uppercase tracking-wider text-outline">
-                  Risco Jurídico
-                </span>
-                <p
-                  className={`mt-0.5 font-semibold ${riscoColor(imovel.juridico.risco_juridico)}`}
-                >
-                  {imovel.juridico.risco_juridico}
-                </p>
-              </div>
-              <div>
-                <span className="font-sans text-[10px] font-semibold uppercase tracking-wider text-outline">
-                  Penalidade
-                </span>
-                <p className="mt-0.5">
-                  {formatarMoeda(imovel.juridico.penalidade_juridica)}
-                </p>
-              </div>
-              <div className="col-span-2">
-                <span className="font-sans text-[10px] font-semibold uppercase tracking-wider text-outline">
-                  Ocupação
-                </span>
-                <p className="mt-0.5">
-                  {ocupacaoLabel(imovel.juridico.ocupacao)}
-                </p>
-              </div>
-              {imovel.juridico.riscos.length > 0 && (
-                <div className="col-span-2">
-                  <span className="font-sans text-[10px] font-semibold uppercase tracking-wider text-outline">
-                    Riscos Identificados
-                  </span>
-                  <ul className="mt-1 space-y-1">
-                    {imovel.juridico.riscos.map((risco, i) => (
-                      <li
-                        key={i}
-                        className="flex items-start gap-2 text-sm text-muted-foreground"
-                      >
-                        <AlertTriangle className="mt-0.5 size-3.5 shrink-0 text-destructive" />
-                        {risco}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-              {imovel.acao_judicial && (
-                <div className="col-span-2 flex items-center gap-2 rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
-                  <XCircle className="size-4 shrink-0" />
-                  Este imóvel possui ação judicial
-                </div>
-              )}
-            </div>
-          </div>
-
-          <div className="border-t border-outline-variant/30 pt-4">
-            <h3 className="font-heading text-base font-semibold mb-3">
-              Documentação
-            </h3>
-            <div className="grid grid-cols-2 gap-x-6 gap-y-1.5 text-sm">
-              <div>
-                <span className="font-sans text-[10px] font-semibold uppercase tracking-wider text-outline">
-                  Averbação
-                </span>
-                <p className="mt-0.5">{imovel.documentacao.status_averbacao}</p>
-              </div>
-              <div>
-                <span className="font-sans text-[10px] font-semibold uppercase tracking-wider text-outline">
-                  Alerta Matrícula
-                </span>
-                <p className="mt-0.5">
-                  {imovel.documentacao.alerta_matricula ? (
-                    <span className="text-destructive">Sim</span>
-                  ) : (
-                    <span className="text-emerald-600">Não</span>
+                <p className="text-sm text-muted-foreground">
+                  Avaliação {formatarMoeda(imovel.avaliacao)}
+                  {imovel.desconto > 0 && (
+                    <span className="ml-2 font-semibold text-success">
+                      −{formatarPercentual(imovel.desconto, 1)}
+                    </span>
                   )}
                 </p>
               </div>
-              <div className="col-span-2">
-                <span className="font-sans text-[10px] font-semibold uppercase tracking-wider text-outline">
+              <DecisaoBadge decisao={imovel.decisao} tamanho="md" />
+            </div>
+
+            <Tabs.Root defaultValue="resumo" className="mt-6">
+              <Tabs.List
+                aria-label="Seções da análise"
+                className="flex gap-1 overflow-x-auto rounded-xl bg-muted p-1"
+              >
+                <Tabs.Trigger value="resumo" className={ABA}>
                   Resumo
-                </span>
-                <p className="mt-0.5 text-muted-foreground">
-                  {imovel.documentacao.resumo}
-                </p>
-              </div>
-              {imovel.documentacao.checklist_cartorio.length > 0 && (
-                <div className="col-span-2">
-                  <span className="font-sans text-[10px] font-semibold uppercase tracking-wider text-outline">
-                    Checklist Cartório
+                </Tabs.Trigger>
+                <Tabs.Trigger value="custos" className={ABA}>
+                  Custos
+                </Tabs.Trigger>
+                <Tabs.Trigger value="juridico" className={ABA}>
+                  Jurídico
+                </Tabs.Trigger>
+                <Tabs.Trigger value="mercado" className={ABA}>
+                  Mercado
+                </Tabs.Trigger>
+              </Tabs.List>
+
+              <Tabs.Content
+                value="resumo"
+                className="mt-5 space-y-5 outline-none"
+              >
+                <div className="grid items-center gap-5 sm:grid-cols-[auto_1fr]">
+                  <ScoreGauge
+                    score={imovel.score_final}
+                    decisao={imovel.decisao}
+                  />
+                  <p className="text-sm leading-relaxed text-muted-foreground">
+                    <strong className="text-foreground">
+                      {DECISAO[imovel.decisao].label}.
+                    </strong>{" "}
+                    {imovel.narrativa.texto || DECISAO[imovel.decisao].resumo}
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <OcupacaoBadge ocupacao={imovel.ocupacao} />
+                  <span
+                    className={cn(
+                      "rounded-full px-2.5 py-1 text-xs font-medium",
+                      CLASSE_TOM[tomRisco],
+                    )}
+                  >
+                    Risco jurídico {jur.risco_juridico.toLowerCase()}
                   </span>
-                  <ul className="mt-1 space-y-1">
-                    {imovel.documentacao.checklist_cartorio.map((item, i) => (
-                      <li
-                        key={i}
-                        className="flex items-start gap-2 text-sm text-muted-foreground"
-                      >
-                        <Info className="mt-0.5 size-3.5 shrink-0 text-primary" />
-                        {item}
-                      </li>
-                    ))}
-                  </ul>
+                  {imovel.acao_judicial && (
+                    <span
+                      className={cn(
+                        "rounded-full px-2.5 py-1 text-xs font-medium",
+                        CLASSE_TOM.danger,
+                      )}
+                    >
+                      Ação judicial
+                    </span>
+                  )}
                 </div>
-              )}
-              {imovel.sem_matricula_atualizada && (
-                <div className="col-span-2 flex items-center gap-2 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-700">
-                  <AlertTriangle className="size-4 shrink-0" />
-                  Sem matrícula atualizada
-                </div>
-              )}
-            </div>
-          </div>
+                {imovel.titulo && (
+                  <p className="rounded-xl bg-muted px-4 py-3 text-sm text-muted-foreground">
+                    {imovel.titulo}
+                  </p>
+                )}
+                <dl>
+                  {imovel.numero_imovel_caixa && (
+                    <Linha rotulo="Nº do imóvel (Caixa)">
+                      {imovel.numero_imovel_caixa}
+                    </Linha>
+                  )}
+                  <Linha rotulo="Condomínio">
+                    {imovel.possui_condominio ? "Sim" : "Não informado"}
+                  </Linha>
+                  <Linha rotulo="IPTU pendente">
+                    {imovel.iptu_pendente ? "Sim" : "Não"}
+                  </Linha>
+                </dl>
+              </Tabs.Content>
 
-          <div className="border-t border-outline-variant/30 pt-4">
-            <h3 className="font-heading text-base font-semibold mb-3">
-              Análise de Mercado
-            </h3>
-            <div className="grid grid-cols-2 gap-x-6 gap-y-1.5 text-sm">
-              <div>
-                <span className="font-sans text-[10px] font-semibold uppercase tracking-wider text-outline">
-                  Preço / Avaliação
-                </span>
-                <p className="mt-0.5">
-                  {imovel.mercado.preco_sobre_avaliacao !== null
-                    ? `${(imovel.mercado.preco_sobre_avaliacao * 100).toFixed(1)}%`
-                    : "—"}
-                </p>
-              </div>
-              <div>
-                <span className="font-sans text-[10px] font-semibold uppercase tracking-wider text-outline">
-                  Preço Referência
-                </span>
-                <p className="mt-0.5">{formatarMoeda(imovel.mercado.preco)}</p>
-              </div>
-              <div>
-                <span className="font-sans text-[10px] font-semibold uppercase tracking-wider text-outline">
-                  Ref. Institucional
-                </span>
-                <p className="mt-0.5">
-                  {imovel.mercado.referencia_institucional.tipo}
-                </p>
-              </div>
-              <div>
-                <span className="font-sans text-[10px] font-semibold uppercase tracking-wider text-outline">
-                  Valor Ref.
-                </span>
-                <p className="mt-0.5">
-                  {formatarMoeda(imovel.mercado.referencia_institucional.valor)}
-                </p>
-              </div>
-              <div className="col-span-2">
-                <span className="font-sans text-[10px] font-semibold uppercase tracking-wider text-outline">
-                  Interpretação
-                </span>
-                <p className="mt-0.5 text-muted-foreground">
-                  {imovel.mercado.referencia_institucional.interpretacao}
-                </p>
-              </div>
-            </div>
-          </div>
+              <Tabs.Content value="custos" className="mt-5 outline-none">
+                <dl>
+                  <Linha rotulo="Preço">{formatarMoedaExata(fin.preco)}</Linha>
+                  <Linha rotulo="ITBI (estimado)">
+                    {formatarMoedaExata(fin.itbi)}
+                  </Linha>
+                  <Linha rotulo="Cartório">
+                    {formatarMoedaExata(fin.cartorio)}
+                  </Linha>
+                  <Linha rotulo="Certidões">
+                    {formatarMoedaExata(fin.certidoes)}
+                  </Linha>
+                  <Linha rotulo="Débitos estimados">
+                    {formatarMoedaExata(fin.debitos_estimados)}
+                  </Linha>
+                  <Linha rotulo="Custo total estimado" forte>
+                    {formatarMoedaExata(fin.custo_total)}
+                  </Linha>
+                </dl>
+                {fin.observacoes_financeiras.length > 0 && (
+                  <div className="mt-4">
+                    <Lista
+                      itens={fin.observacoes_financeiras}
+                      icone={Info}
+                      classe="text-primary"
+                    />
+                  </div>
+                )}
+              </Tabs.Content>
 
-          {imovel.narrativa.texto && (
-            <div className="border-t border-outline-variant/30 pt-4">
-              <h3 className="font-heading text-base font-semibold mb-3">
-                Parecer Técnico
-              </h3>
-              <p className="text-sm text-muted-foreground leading-relaxed">
-                {imovel.narrativa.texto}
-              </p>
-              {imovel.narrativa.erro && (
-                <p className="mt-2 text-xs text-destructive">
-                  Erro: {imovel.narrativa.erro}
-                </p>
-              )}
-            </div>
-          )}
-
-          <div className="flex items-center justify-between border-t border-outline-variant/30 pt-4">
-            <div className="flex items-center gap-2 text-sm">
-              <Shield className="size-4 text-muted-foreground" />
-              <span className="font-sans text-xs font-semibold uppercase tracking-wider text-outline">
-                Risco:
-              </span>
-              <span
-                className={`font-semibold ${riscoColor(imovel.juridico.risco_juridico)}`}
+              <Tabs.Content
+                value="juridico"
+                className="mt-5 space-y-5 outline-none"
               >
-                {imovel.juridico.risco_juridico}
-              </span>
-            </div>
-            <a href={imovel.link} target="_blank" rel="noopener noreferrer">
-              <Button
-                size="sm"
-                className="font-sans text-[10px] font-semibold uppercase tracking-wider shadow-sm"
+                <dl>
+                  <Linha rotulo="Risco jurídico">
+                    <span className={cn("font-semibold", TEXTO_TOM[tomRisco])}>
+                      {jur.risco_juridico}
+                    </span>
+                  </Linha>
+                  <Linha rotulo="Impacto no score">
+                    {jur.penalidade_juridica} pts
+                  </Linha>
+                  <Linha rotulo="Averbação">{doc.status_averbacao}</Linha>
+                  <Linha rotulo="Alerta de matrícula">
+                    <span
+                      className={
+                        doc.alerta_matricula ? "text-danger" : "text-success"
+                      }
+                    >
+                      {doc.alerta_matricula ? "Sim" : "Não"}
+                    </span>
+                  </Linha>
+                </dl>
+                {jur.riscos.length > 0 && (
+                  <div>
+                    <h3 className="mb-2 text-sm font-semibold">
+                      Riscos identificados
+                    </h3>
+                    <Lista
+                      itens={jur.riscos}
+                      icone={AlertTriangle}
+                      classe="text-danger"
+                    />
+                  </div>
+                )}
+                {doc.resumo && (
+                  <p className="text-sm text-muted-foreground">{doc.resumo}</p>
+                )}
+                {doc.checklist_cartorio.length > 0 && (
+                  <div>
+                    <h3 className="mb-2 text-sm font-semibold">
+                      Checklist de cartório
+                    </h3>
+                    <Lista
+                      itens={doc.checklist_cartorio}
+                      icone={Info}
+                      classe="text-primary"
+                    />
+                  </div>
+                )}
+              </Tabs.Content>
+
+              <Tabs.Content
+                value="mercado"
+                className="mt-5 space-y-4 outline-none"
               >
-                <FileText className="size-3" />
-                Ver no Site da Caixa
-                <ExternalLink className="size-2.5" />
-              </Button>
-            </a>
+                <dl>
+                  <Linha rotulo="Preço sobre a avaliação">
+                    {mercado.preco_sobre_avaliacao !== null
+                      ? formatarPercentual(
+                          mercado.preco_sobre_avaliacao * 100,
+                          1,
+                        )
+                      : "—"}
+                  </Linha>
+                  <Linha rotulo="Referência">
+                    {mercado.referencia_institucional.tipo}
+                  </Linha>
+                  <Linha rotulo="Valor de referência">
+                    {formatarMoeda(mercado.referencia_institucional.valor)}
+                  </Linha>
+                </dl>
+                <p className="text-sm text-muted-foreground">
+                  {mercado.referencia_institucional.interpretacao}
+                </p>
+              </Tabs.Content>
+            </Tabs.Root>
           </div>
-        </div>
-      </DialogContent>
-    </Dialog>
+
+          <div className="flex shrink-0 items-center justify-between gap-3 border-t bg-card px-5 py-3 sm:px-6">
+            <p className="hidden text-xs text-muted-foreground sm:block">
+              Valores estimados. Confirme no edital da Caixa.
+            </p>
+            <Button asChild className="ml-auto h-10 gap-2 rounded-xl">
+              <a href={imovel.link} target="_blank" rel="noopener noreferrer">
+                Ver no site da Caixa
+                <ExternalLink className="size-4" aria-hidden="true" />
+                <span className="sr-only">(abre em nova aba)</span>
+              </a>
+            </Button>
+          </div>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }
-
-export { PropertyModal };
