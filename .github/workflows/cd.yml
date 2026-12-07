@@ -1,0 +1,79 @@
+name: CD
+
+# Publica as imagens no GitHub Container Registry quando algo entra na main (ou numa tag v*).
+# O deploy é opcional: só roda se os secrets de "deploy hook" existirem (ex.: Render).
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+concurrency:
+  group: cd-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  REGISTRY: ghcr.io
+
+jobs:
+  testar:
+    name: Testes antes de publicar
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+
+  publicar:
+    name: Publicar ${{ matrix.servico }}
+    needs: testar
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        servico: [backend, frontend]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ github.repository }}-${{ matrix.servico }}
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=sha
+            type=semver,pattern={{version}}
+      - uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.servico }}
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          # A URL da API é embutida no bundle do frontend: defina a variável VITE_API_URL em Settings > Variables.
+          build-args: ${{ matrix.servico == 'frontend' && format('VITE_API_URL={0}', vars.VITE_API_URL || 'http://localhost:8080') || '' }}
+          cache-from: type=gha,scope=${{ matrix.servico }}
+          cache-to: type=gha,scope=${{ matrix.servico }},mode=max
+
+  deploy:
+    name: Deploy (opcional)
+    needs: publicar
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: producao
+    steps:
+      - name: Acionar deploy do backend
+        env:
+          HOOK: ${{ secrets.DEPLOY_HOOK_BACKEND }}
+        run: |
+          if [ -z "$HOOK" ]; then echo "DEPLOY_HOOK_BACKEND não definido; pulando."; else curl -fsS -X POST "$HOOK"; fi
+      - name: Acionar deploy do frontend
+        env:
+          HOOK: ${{ secrets.DEPLOY_HOOK_FRONTEND }}
+        run: |
+          if [ -z "$HOOK" ]; then echo "DEPLOY_HOOK_FRONTEND não definido; pulando."; else curl -fsS -X POST "$HOOK"; fi
