@@ -1,0 +1,27 @@
+import "@fontsource-variable/inter";
+import "@fontsource-variable/playfair-display";
+import { MotionConfig } from "motion/react";
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import { BrowserRouter } from "react-router";
+import { App } from "./app";
+import { AuthProvider } from "./lib/auth-context";
+import { FavoritesProvider } from "./lib/use-favorites";
+import "./index.css";
+
+const root = document.getElementById("root");
+if (!root) throw new Error("Elemento #root não encontrado");
+
+createRoot(root).render(
+  <StrictMode>
+    <MotionConfig reducedMotion="user">
+      <BrowserRouter>
+        <AuthProvider>
+          <FavoritesProvider>
+            <App />
+          </FavoritesProvider>
+        </AuthProvider>
+      </BrowserRouter>
+    </MotionConfig>
+  </StrictMode>,
+);

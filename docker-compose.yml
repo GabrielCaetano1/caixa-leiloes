@@ -1,0 +1,21 @@
+# Ambiente local da migração. Por enquanto só o Postgres alvo (Flyway criará o schema pelo backend-java).
+# Os serviços backend-java e frontend serão adicionados quando existirem os Dockerfiles.
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: rcleiloes
+      POSTGRES_USER: rcleiloes
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rcleiloes -d rcleiloes"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:

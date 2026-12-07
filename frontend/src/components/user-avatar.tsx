@@ -27,6 +27,7 @@ function UserAvatar({ name, className, size = "md" }: UserAvatarProps) {
         sizeClasses[size],
         className,
       )}
+      role="img"
       aria-label={name}
     >
       {initials}
